@@ -29,11 +29,26 @@
             margin-top: 0;
         }
 
+        .section-title {
+            color: #555;
+            font-weight: bold;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
         .controls {
             display: flex;
             gap: 10px;
             justify-content: center;
             margin: 20px 0;
+        }
+
+        .controls-addon {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 15px 0;
         }
 
         button {
@@ -55,8 +70,26 @@
             background-color: #004085;
         }
 
+        button.addon-btn {
+            background-color: #28a745;
+        }
+
+        button.addon-btn:hover {
+            background-color: #218838;
+        }
+
+        button.addon-btn:active {
+            background-color: #1e7e34;
+        }
+
         .counter {
             font-size: 18px;
+            margin: 10px 0;
+            color: #666;
+        }
+
+        .counter-addon {
+            font-size: 16px;
             margin: 10px 0;
             color: #666;
         }
@@ -67,17 +100,33 @@
             background-color: #fafafa;
             border-radius: 4px;
         }
+
+        .button-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>SVG Path Navigator</h1>
+        
+        <div class="section-title">Main Paths</div>
         <div class="controls">
             <button id="leftBtn">← Left</button>
             <div class="counter">Selection: <span id="counter">0</span></div>
             <button id="rightBtn">Right →</button>
         </div>
+
         <svg id="svgContainer" width="400" height="400" viewBox="0 0 400 400"></svg>
+
+        <div class="section-title">Addon Overlay</div>
+        <div class="controls-addon">
+            <button class="addon-btn" id="addonLeftBtn">← Left</button>
+            <div class="counter-addon">Addon: <span id="addonCounter">0</span></div>
+            <button class="addon-btn" id="addonRightBtn">Right →</button>
+        </div>
     </div>
 
     <script>
@@ -121,7 +170,51 @@
             }
         ];
 
+        // Define addon path groups
+        const addonGroups = [
+            {
+                name: 'None',
+                paths: []
+            },
+            {
+                name: 'Decorative Circles',
+                paths: [
+                    { d: 'M 100 100 A 30 30 0 1 1 100 100.1', stroke: '#e74c3c', opacity: 0.6 },
+                    { d: 'M 300 100 A 30 30 0 1 1 300 100.1', stroke: '#e74c3c', opacity: 0.6 },
+                    { d: 'M 100 300 A 30 30 0 1 1 100 300.1', stroke: '#e74c3c', opacity: 0.6 },
+                    { d: 'M 300 300 A 30 30 0 1 1 300 300.1', stroke: '#e74c3c', opacity: 0.6 }
+                ]
+            },
+            {
+                name: 'Grid Lines',
+                paths: [
+                    { d: 'M 100 0 L 100 400', stroke: '#95a5a6', opacity: 0.3, 'stroke-width': 1 },
+                    { d: 'M 200 0 L 200 400', stroke: '#95a5a6', opacity: 0.3, 'stroke-width': 1 },
+                    { d: 'M 300 0 L 300 400', stroke: '#95a5a6', opacity: 0.3, 'stroke-width': 1 },
+                    { d: 'M 0 100 L 400 100', stroke: '#95a5a6', opacity: 0.3, 'stroke-width': 1 },
+                    { d: 'M 0 200 L 400 200', stroke: '#95a5a6', opacity: 0.3, 'stroke-width': 1 },
+                    { d: 'M 0 300 L 400 300', stroke: '#95a5a6', opacity: 0.3, 'stroke-width': 1 }
+                ]
+            },
+            {
+                name: 'Corner Brackets',
+                paths: [
+                    { d: 'M 20 20 L 60 20 L 60 60', stroke: '#3498db', opacity: 0.7 },
+                    { d: 'M 380 20 L 340 20 L 340 60', stroke: '#3498db', opacity: 0.7 },
+                    { d: 'M 20 380 L 60 380 L 60 340', stroke: '#3498db', opacity: 0.7 },
+                    { d: 'M 380 380 L 340 380 L 340 340', stroke: '#3498db', opacity: 0.7 }
+                ]
+            },
+            {
+                name: 'Spiral Pattern',
+                paths: [
+                    { d: 'M 200 200 Q 200 150 250 150 Q 300 150 300 200 Q 300 250 250 250 Q 200 250 200 200 Q 200 180 220 180', stroke: '#9b59b6', opacity: 0.5 }
+                ]
+            }
+        ];
+
         let currentIndex = 0;
+        let currentAddonIndex = 0;
 
         // Get DOM elements
         const svgContainer = document.getElementById('svgContainer');
@@ -129,8 +222,12 @@
         const rightBtn = document.getElementById('rightBtn');
         const counterDisplay = document.getElementById('counter');
 
+        const addonLeftBtn = document.getElementById('addonLeftBtn');
+        const addonRightBtn = document.getElementById('addonRightBtn');
+        const addonCounterDisplay = document.getElementById('addonCounter');
+
         /**
-         * Populates the SVG container with paths from the current group
+         * Populates the SVG container with paths from the current group and addon group
          */
         function populateSVG() {
             // Clear existing content
@@ -139,11 +236,11 @@
             // Get current path group
             const currentGroup = pathGroups[currentIndex];
 
-            // Create a group element for organization
-            const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-            group.setAttribute('id', 'pathGroup');
+            // Create a main group element
+            const mainGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            mainGroup.setAttribute('id', 'mainPathGroup');
 
-            // Add each path to the group
+            // Add each path to the main group
             currentGroup.paths.forEach((pathData, index) => {
                 const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
                 path.setAttribute('d', pathData.d);
@@ -154,18 +251,45 @@
                 path.setAttribute('stroke-linejoin', 'round');
                 path.setAttribute('class', `path-element path-${index}`);
 
-                group.appendChild(path);
+                mainGroup.appendChild(path);
             });
 
-            svgContainer.appendChild(group);
+            svgContainer.appendChild(mainGroup);
+
+            // Get current addon group
+            const currentAddonGroup = addonGroups[currentAddonIndex];
+
+            // Create addon group element
+            const addonGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            addonGroup.setAttribute('id', 'addonPathGroup');
+
+            // Add each addon path to the addon group
+            currentAddonGroup.paths.forEach((pathData, index) => {
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', pathData.d);
+                path.setAttribute('stroke', pathData.stroke);
+                path.setAttribute('stroke-width', pathData['stroke-width'] || '2');
+                path.setAttribute('fill', 'none');
+                path.setAttribute('stroke-linecap', 'round');
+                path.setAttribute('stroke-linejoin', 'round');
+                if (pathData.opacity) {
+                    path.setAttribute('opacity', pathData.opacity);
+                }
+                path.setAttribute('class', `addon-path addon-path-${index}`);
+
+                addonGroup.appendChild(path);
+            });
+
+            svgContainer.appendChild(addonGroup);
 
             // Update counter display
             counterDisplay.textContent = currentIndex;
-            document.title = `SVG Path Navigator - ${currentGroup.name}`;
+            addonCounterDisplay.textContent = currentAddonIndex;
+            document.title = `SVG Navigator - ${currentGroup.name} + ${currentAddonGroup.name}`;
         }
 
         /**
-         * Navigate to the next path group (right button)
+         * Navigate to the next main path group (right button)
          */
         function nextGroup() {
             currentIndex = (currentIndex + 1) % pathGroups.length;
@@ -173,24 +297,49 @@
         }
 
         /**
-         * Navigate to the previous path group (left button)
+         * Navigate to the previous main path group (left button)
          */
         function previousGroup() {
             currentIndex = (currentIndex - 1 + pathGroups.length) % pathGroups.length;
             populateSVG();
         }
 
-        // Event listeners
+        /**
+         * Navigate to the next addon group (right button)
+         */
+        function nextAddonGroup() {
+            currentAddonIndex = (currentAddonIndex + 1) % addonGroups.length;
+            populateSVG();
+        }
+
+        /**
+         * Navigate to the previous addon group (left button)
+         */
+        function previousAddonGroup() {
+            currentAddonIndex = (currentAddonIndex - 1 + addonGroups.length) % addonGroups.length;
+            populateSVG();
+        }
+
+        // Main group event listeners
         rightBtn.addEventListener('click', nextGroup);
         leftBtn.addEventListener('click', previousGroup);
 
-        // Keyboard navigation
+        // Addon group event listeners
+        addonRightBtn.addEventListener('click', nextAddonGroup);
+        addonLeftBtn.addEventListener('click', previousAddonGroup);
+
+        // Keyboard navigation - Arrow keys for main, Ctrl+Arrow for addon
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowRight') nextGroup();
-            if (e.key === 'ArrowLeft') previousGroup();
+            if (e.ctrlKey) {
+                if (e.key === 'ArrowRight') nextAddonGroup();
+                if (e.key === 'ArrowLeft') previousAddonGroup();
+            } else {
+                if (e.key === 'ArrowRight') nextGroup();
+                if (e.key === 'ArrowLeft') previousGroup();
+            }
         });
 
-        // Initialize with first path group
+        // Initialize with first path groups
         populateSVG();
     </script>
 </body>
