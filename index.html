@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVG Path Navigator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-top: 0;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        button:active {
+            background-color: #004085;
+        }
+
+        .counter {
+            font-size: 18px;
+            margin: 10px 0;
+            color: #666;
+        }
+
+        svg {
+            border: 2px solid #ddd;
+            margin-top: 20px;
+            background-color: #fafafa;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>SVG Path Navigator</h1>
+        <div class="controls">
+            <button id="leftBtn">← Left</button>
+            <div class="counter">Selection: <span id="counter">0</span></div>
+            <button id="rightBtn">Right →</button>
+        </div>
+        <svg id="svgContainer" width="400" height="400" viewBox="0 0 400 400"></svg>
+    </div>
+
+    <script>
+        // Define multiple path groups
+        const pathGroups = [
+            {
+                name: 'Circle',
+                paths: [
+                    { d: 'M 200 100 A 100 100 0 1 1 200 300 A 100 100 0 1 1 200 100', stroke: '#ff6b6b' },
+                ]
+            },
+            {
+                name: 'Star',
+                paths: [
+                    { d: 'M 200 50 L 230 130 L 310 130 L 260 180 L 290 260 L 200 210 L 110 260 L 140 180 L 90 130 L 170 130 Z', stroke: '#4ecdc4' }
+                ]
+            },
+            {
+                name: 'Triangle Grid',
+                paths: [
+                    { d: 'M 100 150 L 150 250 L 50 250 Z', stroke: '#45b7d1' },
+                    { d: 'M 200 150 L 250 250 L 150 250 Z', stroke: '#96ceb4' },
+                    { d: 'M 300 150 L 350 250 L 250 250 Z', stroke: '#ffeaa7' }
+                ]
+            },
+            {
+                name: 'Rectangle Network',
+                paths: [
+                    { d: 'M 80 100 L 200 100 L 200 180 L 80 180 Z', stroke: '#dfe6e9' },
+                    { d: 'M 200 100 L 320 100 L 320 180 L 200 180 Z', stroke: '#00b894' },
+                    { d: 'M 140 200 L 260 200 L 260 280 L 140 280 Z', stroke: '#fd79a8' }
+                ]
+            },
+            {
+                name: 'Wave Pattern',
+                paths: [
+                    { d: 'M 50 200 Q 100 150 150 200 T 250 200 T 350 200', stroke: '#a29bfe' },
+                    { d: 'M 50 250 Q 100 200 150 250 T 250 250 T 350 250', stroke: '#fab1a0' },
+                    { d: 'M 50 300 Q 100 250 150 300 T 250 300 T 350 300', stroke: '#74b9ff' }
+                ]
+            }
+        ];
+
+        let currentIndex = 0;
+
+        // Get DOM elements
+        const svgContainer = document.getElementById('svgContainer');
+        const leftBtn = document.getElementById('leftBtn');
+        const rightBtn = document.getElementById('rightBtn');
+        const counterDisplay = document.getElementById('counter');
+
+        /**
+         * Populates the SVG container with paths from the current group
+         */
+        function populateSVG() {
+            // Clear existing content
+            svgContainer.innerHTML = '';
+
+            // Get current path group
+            const currentGroup = pathGroups[currentIndex];
+
+            // Create a group element for organization
+            const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            group.setAttribute('id', 'pathGroup');
+
+            // Add each path to the group
+            currentGroup.paths.forEach((pathData, index) => {
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', pathData.d);
+                path.setAttribute('stroke', pathData.stroke);
+                path.setAttribute('stroke-width', '3');
+                path.setAttribute('fill', 'none');
+                path.setAttribute('stroke-linecap', 'round');
+                path.setAttribute('stroke-linejoin', 'round');
+                path.setAttribute('class', `path-element path-${index}`);
+
+                group.appendChild(path);
+            });
+
+            svgContainer.appendChild(group);
+
+            // Update counter display
+            counterDisplay.textContent = currentIndex;
+            document.title = `SVG Path Navigator - ${currentGroup.name}`;
+        }
+
+        /**
+         * Navigate to the next path group (right button)
+         */
+        function nextGroup() {
+            currentIndex = (currentIndex + 1) % pathGroups.length;
+            populateSVG();
+        }
+
+        /**
+         * Navigate to the previous path group (left button)
+         */
+        function previousGroup() {
+            currentIndex = (currentIndex - 1 + pathGroups.length) % pathGroups.length;
+            populateSVG();
+        }
+
+        // Event listeners
+        rightBtn.addEventListener('click', nextGroup);
+        leftBtn.addEventListener('click', previousGroup);
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextGroup();
+            if (e.key === 'ArrowLeft') previousGroup();
+        });
+
+        // Initialize with first path group
+        populateSVG();
+    </script>
+</body>
+</html>
