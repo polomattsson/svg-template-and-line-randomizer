@@ -1,346 +1,301 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SVG Path Navigator</title>
+    <title>SVG Geometry Workspace</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
             display: flex;
             flex-direction: column;
-            align-items: center;
             justify-content: center;
-            min-height: 100vh;
+            align-items: center;
+            height: 100vh;
             margin: 0;
             background-color: #f0f0f0;
+            font-family: system-ui, -apple-system, sans-serif;
         }
-
-        .container {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            text-align: center;
-        }
-
-        h1 {
-            color: #333;
-            margin-top: 0;
-        }
-
-        .section-title {
-            color: #555;
-            font-weight: bold;
-            margin-top: 15px;
-            margin-bottom: 5px;
-            font-size: 14px;
-        }
-
         .controls {
+            margin-bottom: 25px;
             display: flex;
-            gap: 10px;
-            justify-content: center;
-            margin: 20px 0;
+            align-items: flex-end;
+            gap: 20px;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
         }
-
-        .controls-addon {
+        .control-group {
             display: flex;
-            gap: 10px;
-            justify-content: center;
-            margin: 15px 0;
+            flex-direction: column;
+            gap: 5px;
         }
-
-        button {
-            padding: 10px 20px;
-            font-size: 16px;
-            cursor: pointer;
-            background-color: #007bff;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            transition: background-color 0.3s;
-        }
-
-        button:hover {
-            background-color: #0056b3;
-        }
-
-        button:active {
-            background-color: #004085;
-        }
-
-        button.addon-btn {
-            background-color: #28a745;
-        }
-
-        button.addon-btn:hover {
-            background-color: #218838;
-        }
-
-        button.addon-btn:active {
-            background-color: #1e7e34;
-        }
-
-        .counter {
-            font-size: 18px;
-            margin: 10px 0;
-            color: #666;
-        }
-
-        .counter-addon {
-            font-size: 16px;
-            margin: 10px 0;
-            color: #666;
-        }
-
-        svg {
-            border: 2px solid #ddd;
-            margin-top: 20px;
-            background-color: #fafafa;
-            border-radius: 4px;
-        }
-
-        .button-group {
+        .slider-wrapper {
             display: flex;
             align-items: center;
             gap: 10px;
+        }
+        label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #7f8c8d;
+            letter-spacing: 0.5px;
+        }
+        select, input[type="range"], button {
+            padding: 8px 12px;
+            font-size: 14px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            background-color: #fff;
+            outline: none;
+            height: 38px;
+            box-sizing: border-box;
+        }
+        input[type="range"] {
+            width: 160px;
+            padding: 5px 0;
+            cursor: pointer;
+        }
+        button {
+            font-weight: 600;
+            background-color: #34495e;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        button:hover {
+            background-color: #2c3e50;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        .count-text {
+            font-weight: 600;
+            color: #333;
+        }
+        svg {
+            background-color: #ffffff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+        path {
+            transition: stroke 0.25s ease, stroke-width 0.2s ease;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>SVG Path Navigator</h1>
-        
-        <div class="section-title">Main Paths</div>
-        <div class="controls">
-            <button id="leftBtn">← Left</button>
-            <div class="counter">Selection: <span id="counter">0</span></div>
-            <button id="rightBtn">Right →</button>
+
+    <!-- Control Panel -->
+    <div class="controls">
+        <!-- Template Selection Menu -->
+        <div class="control-group">
+            <label for="templateSelect">Geometry Template</label>
+            <select id="templateSelect" onchange="changeTemplate(this.value)">
+                <option value="separated">Separated Outer Circles (Default)</option>
+                <option value="yinYang">Yin Yang Matrix</option>
+                <option value="dualCenter">Dual Center with Inset Circle</option>
+                <option value="seedOfLife">Seed of Life (Overlapping Intersect)</option>
+                <option value="concentric">Nested Target (Concentric)</option>
+                <option value="spiral">Expanding Star Spiral</option>
+            </select>
         </div>
 
-        <svg id="svgContainer" width="400" height="400" viewBox="0 0 400 400"></svg>
+        <!-- Color Theme Selector -->
+        <div class="control-group">
+            <label for="themeSelect">Color Theme</label>
+            <select id="themeSelect" onchange="changeTheme(this.value)">
+                <option value="vibrant">Vibrant Colors</option>
+				                <option value="black">black</option>
+                <option value="pastel">Soft Pastel</option>
+                <option value="neon">Electric Neon</option>
+                <option value="monochrome">Monochrome Gray</option>
+            </select>
+        </div>
 
-        <div class="section-title">Addon Overlay</div>
-        <div class="controls-addon">
-            <button class="addon-btn" id="addonLeftBtn">← Left</button>
-            <div class="counter-addon">Addon: <span id="addonCounter">0</span></div>
-            <button class="addon-btn" id="addonRightBtn">Right →</button>
+        <!-- Path Slider & Reshuffle Button -->
+        <div class="control-group">
+            <label>Active Paths: <span id="countDisplay" class="count-text">15</span> / 42</label>
+            <div class="slider-wrapper">
+                <input type="range" id="pathSlider" min="1" max="41" value="15" oninput="updateStrokes(this.value)">
+                <button onclick="reshuffleOrder()">Reshuffle</button>
+            </div>
         </div>
     </div>
 
+    <!-- SVG Container -->
+    <svg id="geometrySvg" width="600" height="600" viewBox="0 0 600 600"></svg>
+
     <script>
-        // Define multiple path groups
-        const pathGroups = [
-            {
-                name: 'Circle',
-                paths: [
-                    { d: 'M 200 100 A 100 100 0 1 1 200 300 A 100 100 0 1 1 200 100', stroke: '#ff6b6b' },
-                ]
-            },
-            {
-                name: 'Star',
-                paths: [
-                    { d: 'M 200 50 L 230 130 L 310 130 L 260 180 L 290 260 L 200 210 L 110 260 L 140 180 L 90 130 L 170 130 Z', stroke: '#4ecdc4' }
-                ]
-            },
-            {
-                name: 'Triangle Grid',
-                paths: [
-                    { d: 'M 100 150 L 150 250 L 50 250 Z', stroke: '#45b7d1' },
-                    { d: 'M 200 150 L 250 250 L 150 250 Z', stroke: '#96ceb4' },
-                    { d: 'M 300 150 L 350 250 L 250 250 Z', stroke: '#ffeaa7' }
-                ]
-            },
-            {
-                name: 'Rectangle Network',
-                paths: [
-                    { d: 'M 80 100 L 200 100 L 200 180 L 80 180 Z', stroke: '#dfe6e9' },
-                    { d: 'M 200 100 L 320 100 L 320 180 L 200 180 Z', stroke: '#00b894' },
-                    { d: 'M 140 200 L 260 200 L 260 280 L 140 280 Z', stroke: '#fd79a8' }
-                ]
-            },
-            {
-                name: 'Wave Pattern',
-                paths: [
-                    { d: 'M 50 200 Q 100 150 150 200 T 250 200 T 350 200', stroke: '#a29bfe' },
-                    { d: 'M 50 250 Q 100 200 150 250 T 250 250 T 350 250', stroke: '#fab1a0' },
-                    { d: 'M 50 300 Q 100 250 150 300 T 250 300 T 350 300', stroke: '#74b9ff' }
-                ]
+        const svg = document.getElementById('geometrySvg');
+           const svgNS = "http://www.w3.org/2000/svg";
+        const radius = 100;
+        const centerX = 300;
+        const centerY = 300;
+        
+        let shuffledPaths = [];
+
+        // Predefined theme object mapping array configurations
+        const themes = {
+            vibrant: ["#3498db", "#2ecc71", "#9b59b6", "#f1c40f", "#e67e22", "#e74c3c"],
+			            black: ["#000"],
+            pastel: ["#a8dadc", "#f4a261", "#e9c46a", "#e76f51", "#b5e2fa", "#fbc4ab"],
+            neon: ["#00f5d4", "#7b2cbf", "#9ef01a", "#ff007f", "#3a0ca3", "#4cc9f0"],
+            monochrome: ["#222222", "#444444", "#666666", "#888888", "#aaaaaa", "#cccccc"]
+        };
+
+        // Helper function to build a single 60-degree arc path element
+        function drawArcSegment(cx, cy, r, startAngle, endAngle) {
+            const x1 = cx + r * Math.cos(startAngle);
+            const y1 = cy + r * Math.sin(startAngle);
+            const x2 = cx + r * Math.cos(endAngle);
+            const y2 = cy + r * Math.sin(endAngle);
+
+            const d = `M ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2}`;
+
+            const path = document.createElementNS(svgNS, "path");
+            path.setAttribute("d", d);
+            path.setAttribute("fill", "none");
+            path.setAttribute("stroke", "none"); 
+            path.setAttribute("stroke-width", "3");
+            
+            svg.appendChild(path);
+        }
+
+        // Helper function to break any complete circle down into 6 distinct paths
+        function drawSubdividedCircle(cx, cy, r, baseRotation) {
+            for (let i = 0; i < 6; i++) {
+                const startAngle = baseRotation + (i * Math.PI) / 3;
+                const endAngle = baseRotation + ((i + 1) * Math.PI) / 3;
+                drawArcSegment(cx, cy, r, startAngle, endAngle);
             }
-        ];
+        }
 
-        // Define addon path groups
-        const addonGroups = [
-            {
-                name: 'None',
-                paths: []
-            },
-            {
-                name: 'Decorative Circles',
-                paths: [
-                    { d: 'M 100 100 A 30 30 0 1 1 100 100.1', stroke: '#e74c3c', opacity: 0.6 },
-                    { d: 'M 300 100 A 30 30 0 1 1 300 100.1', stroke: '#e74c3c', opacity: 0.6 },
-                    { d: 'M 100 300 A 30 30 0 1 1 100 300.1', stroke: '#e74c3c', opacity: 0.6 },
-                    { d: 'M 300 300 A 30 30 0 1 1 300 300.1', stroke: '#e74c3c', opacity: 0.6 }
-                ]
-            },
-            {
-                name: 'Grid Lines',
-                paths: [
-                    { d: 'M 100 0 L 100 400', stroke: '#95a5a6', opacity: 0.3, 'stroke-width': 1 },
-                    { d: 'M 200 0 L 200 400', stroke: '#95a5a6', opacity: 0.3, 'stroke-width': 1 },
-                    { d: 'M 300 0 L 300 400', stroke: '#95a5a6', opacity: 0.3, 'stroke-width': 1 },
-                    { d: 'M 0 100 L 400 100', stroke: '#95a5a6', opacity: 0.3, 'stroke-width': 1 },
-                    { d: 'M 0 200 L 400 200', stroke: '#95a5a6', opacity: 0.3, 'stroke-width': 1 },
-                    { d: 'M 0 300 L 400 300', stroke: '#95a5a6', opacity: 0.3, 'stroke-width': 1 }
-                ]
-            },
-            {
-                name: 'Corner Brackets',
-                paths: [
-                    { d: 'M 20 20 L 60 20 L 60 60', stroke: '#3498db', opacity: 0.7 },
-                    { d: 'M 380 20 L 340 20 L 340 60', stroke: '#3498db', opacity: 0.7 },
-                    { d: 'M 20 380 L 60 380 L 60 340', stroke: '#3498db', opacity: 0.7 },
-                    { d: 'M 380 380 L 340 380 L 340 340', stroke: '#3498db', opacity: 0.7 }
-                ]
-            },
-            {
-                name: 'Spiral Pattern',
-                paths: [
-                    { d: 'M 200 200 Q 200 150 250 150 Q 300 150 300 200 Q 300 250 250 250 Q 200 250 200 200 Q 200 180 220 180', stroke: '#9b59b6', opacity: 0.5 }
-                ]
-            }
-        ];
+        // --- Template Generator Engine ---
+        function generateGeometry(type) {
+            svg.innerHTML = '';
+            const rotationOffset = Math.PI / 6;
 
-        let currentIndex = 0;
-        let currentAddonIndex = 0;
-
-        // Get DOM elements
-        const svgContainer = document.getElementById('svgContainer');
-        const leftBtn = document.getElementById('leftBtn');
-        const rightBtn = document.getElementById('rightBtn');
-        const counterDisplay = document.getElementById('counter');
-
-        const addonLeftBtn = document.getElementById('addonLeftBtn');
-        const addonRightBtn = document.getElementById('addonRightBtn');
-        const addonCounterDisplay = document.getElementById('addonCounter');
-
-        /**
-         * Populates the SVG container with paths from the current group and addon group
-         */
-        function populateSVG() {
-            // Clear existing content
-            svgContainer.innerHTML = '';
-
-            // Get current path group
-            const currentGroup = pathGroups[currentIndex];
-
-            // Create a main group element
-            const mainGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-            mainGroup.setAttribute('id', 'mainPathGroup');
-
-            // Add each path to the main group
-            currentGroup.paths.forEach((pathData, index) => {
-                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                path.setAttribute('d', pathData.d);
-                path.setAttribute('stroke', pathData.stroke);
-                path.setAttribute('stroke-width', '3');
-                path.setAttribute('fill', 'none');
-                path.setAttribute('stroke-linecap', 'round');
-                path.setAttribute('stroke-linejoin', 'round');
-                path.setAttribute('class', `path-element path-${index}`);
-
-                mainGroup.appendChild(path);
-            });
-
-            svgContainer.appendChild(mainGroup);
-
-            // Get current addon group
-            const currentAddonGroup = addonGroups[currentAddonIndex];
-
-            // Create addon group element
-            const addonGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-            addonGroup.setAttribute('id', 'addonPathGroup');
-
-            // Add each addon path to the addon group
-            currentAddonGroup.paths.forEach((pathData, index) => {
-                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                path.setAttribute('d', pathData.d);
-                path.setAttribute('stroke', pathData.stroke);
-                path.setAttribute('stroke-width', pathData['stroke-width'] || '2');
-                path.setAttribute('fill', 'none');
-                path.setAttribute('stroke-linecap', 'round');
-                path.setAttribute('stroke-linejoin', 'round');
-                if (pathData.opacity) {
-                    path.setAttribute('opacity', pathData.opacity);
+            if (type === 'separated') {
+                const distance = radius * 2;
+                drawSubdividedCircle(centerX, centerY, radius, rotationOffset);
+                for (let i = 0; i < 6; i++) {
+                    const angle = rotationOffset + (i * Math.PI) / 3;
+                    drawSubdividedCircle(centerX + distance * Math.cos(angle), centerY + distance * Math.sin(angle), radius, rotationOffset);
                 }
-                path.setAttribute('class', `addon-path addon-path-${index}`);
 
-                addonGroup.appendChild(path);
-            });
+            } else if (type === 'yinYang') {
+                const outerRadius = radius * 2;
+                drawSubdividedCircle(centerX, centerY, outerRadius, 0);
 
-            svgContainer.appendChild(addonGroup);
+                const mediumRadius = radius;
+                const topCenterY = centerY - mediumRadius;
+                const bottomCenterY = centerY + mediumRadius;
+                drawSubdividedCircle(centerX, topCenterY, mediumRadius, 30);
+                drawSubdividedCircle(centerX, bottomCenterY, mediumRadius, -30);
 
-            // Update counter display
-            counterDisplay.textContent = currentIndex;
-            addonCounterDisplay.textContent = currentAddonIndex;
-            document.title = `SVG Navigator - ${currentGroup.name} + ${currentAddonGroup.name}`;
-        }
+                const smallRadius = radius * 0.25;
+                drawSubdividedCircle(centerX, topCenterY, smallRadius, 0);
+                drawSubdividedCircle(centerX, bottomCenterY, smallRadius, 0);
 
-        /**
-         * Navigate to the next main path group (right button)
-         */
-        function nextGroup() {
-            currentIndex = (currentIndex + 1) % pathGroups.length;
-            populateSVG();
-        }
 
-        /**
-         * Navigate to the previous main path group (left button)
-         */
-        function previousGroup() {
-            currentIndex = (currentIndex - 1 + pathGroups.length) % pathGroups.length;
-            populateSVG();
-        }
 
-        /**
-         * Navigate to the next addon group (right button)
-         */
-        function nextAddonGroup() {
-            currentAddonIndex = (currentAddonIndex + 1) % addonGroups.length;
-            populateSVG();
-        }
+            } else if (type === 'dualCenter') {
+                const leftCircleX = centerX - radius;
+                const rightCircleX = centerX + radius;
+                drawSubdividedCircle(leftCircleX, centerY, radius, 0);
+                drawSubdividedCircle(rightCircleX, centerY, radius, 0);
+                drawSubdividedCircle(centerX, centerY, radius * 0.5, 0);
 
-        /**
-         * Navigate to the previous addon group (left button)
-         */
-        function previousAddonGroup() {
-            currentAddonIndex = (currentAddonIndex - 1 + addonGroups.length) % addonGroups.length;
-            populateSVG();
-        }
+                const satelliteDistance = radius * 2.2;
+                for (let i = 0; i < 4; i++) {
+                    const angle = (Math.PI / 4) + (i * Math.PI / 2); 
+                    drawSubdividedCircle(centerX + satelliteDistance * Math.cos(angle), centerY + satelliteDistance * Math.sin(angle), radius * 0.7, angle);
+                }
 
-        // Main group event listeners
-        rightBtn.addEventListener('click', nextGroup);
-        leftBtn.addEventListener('click', previousGroup);
+            } else if (type === 'seedOfLife') {
+                const distance = radius; 
+                drawSubdividedCircle(centerX, centerY, radius, 0); 
+                for (let i = 0; i < 6; i++) {
+                    const angle = (i * Math.PI) / 3;
+                    drawSubdividedCircle(centerX + distance * Math.cos(angle), centerY + distance * Math.sin(angle), radius, 0);
+                }
 
-        // Addon group event listeners
-        addonRightBtn.addEventListener('click', nextAddonGroup);
-        addonLeftBtn.addEventListener('click', previousAddonGroup);
+            } else if (type === 'concentric') {
+                for (let i = 1; i <= 7; i++) {
+                    drawSubdividedCircle(centerX, centerY, radius * (i * 0.4), rotationOffset * i);
+                }
 
-        // Keyboard navigation - Arrow keys for main, Ctrl+Arrow for addon
-        document.addEventListener('keydown', (e) => {
-            if (e.ctrlKey) {
-                if (e.key === 'ArrowRight') nextAddonGroup();
-                if (e.key === 'ArrowLeft') previousAddonGroup();
-            } else {
-                if (e.key === 'ArrowRight') nextGroup();
-                if (e.key === 'ArrowLeft') previousGroup();
+            } else if (type === 'spiral') {
+                drawSubdividedCircle(centerX, centerY, radius * 0.5, rotationOffset);
+                for (let i = 0; i < 6; i++) {
+                    const angle = rotationOffset + (i * Math.PI) / 3;
+                    const dynamicDistance = radius * (1 + (i * 0.25));
+                    const dynamicRadius = radius * (0.5 + (i * 0.12));
+                    drawSubdividedCircle(centerX + dynamicDistance * Math.cos(angle), centerY + dynamicDistance * Math.sin(angle), dynamicRadius, angle);
+                }
             }
-        });
 
-        // Initialize with first path groups
-        populateSVG();
-    </script>
+            // Assign base colors and execute fresh initialization
+            applyThemeColors();
+            initializeShuffleOrder();
+            updateStrokes(document.getElementById('pathSlider').value);
+        }
+
+        // Sets individual dataset colors for all paths depending on selected theme drop down selection
+        function applyThemeColors() {
+            const currentTheme = document.getElementById('themeSelect').value;
+			const activePalette = themes[currentTheme];
+			const allPaths = svg.querySelectorAll('path');
+			
+			allPaths.forEach(path => {path.dataset.color = activePalette[Math.floor(Math.random() * activePalette.length)];
+			}
+			);
+			}
+			
+			function initializeShuffleOrder() 
+		
+			{shuffledPaths = Array.from(svg.querySelectorAll('path'));
+
+			// Standard execution for uniform structure tracking
+			shuffleArray(shuffledPaths);
+			}
+			
+			// Shared modern helper to randomize array pointers
+			function shuffleArray(array) {for (let i = array.length - 1; i > 0; i--) {
+				const j = Math.floor(Math.random() * (i + 1));
+					[array[i], array[j]] = [array[j], array[i]];}}
+					
+			// Instantly randomizes structural index sequence queue on call
+			function reshuffleOrder() {
+					shuffleArray(shuffledPaths);
+					updateStrokes(document.getElementById('pathSlider').value);
+					}
+					
+			function updateStrokes(count) {document.getElementById('countDisplay').innerText = count;
+						for (let i = 0; i < shuffledPaths.length; i++) {
+						if (i < count) { 
+						shuffledPaths[i].setAttribute("stroke", shuffledPaths[i].dataset.color);
+												} 
+						else {shuffledPaths[i].setAttribute("stroke", "none");
+								}
+							}
+						}
+								
+			function changeTemplate(value) {
+					generateGeometry(value);}
+					
+			function changeTheme(value) {
+					applyThemeColors();
+					updateStrokes(document.getElementById('pathSlider').value);
+			}
+					
+			// Initialize engine default configurations on run hook
+			generateGeometry('separated');
+    
+	</script>
+
 </body>
 </html>
