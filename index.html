@@ -127,6 +127,7 @@
                 <option value="seedOfLife">Seed of Life (Overlapping Intersect)</option>
                 <option value="concentric">Nested Target (Concentric)</option>
                 <option value="spiral">Expanding Star Spiral</option>
+                <option value="radialSpokes">Radial Spokes</option>
             </select>
         </div>
 
@@ -265,6 +266,44 @@
             }
         }
 
+        /**
+         * Draw a line segment from center to edge of circle
+         * @param {number} cx - Center X coordinate
+         * @param {number} cy - Center Y coordinate
+         * @param {number} r - Radius
+         * @param {number} angle - Angle in radians
+         */
+        function drawSpoke(cx, cy, r, angle) {
+            const x1 = cx;
+            const y1 = cy;
+            const x2 = cx + r * Math.cos(angle);
+            const y2 = cy + r * Math.sin(angle);
+
+            const d = `M ${x1} ${y1} L ${x2} ${y2}`;
+
+            const path = document.createElementNS(CONFIG.SVG_NAMESPACE, "path");
+            path.setAttribute("d", d);
+            path.setAttribute("fill", "none");
+            path.setAttribute("stroke", "none");
+            path.setAttribute("stroke-width", CONFIG.STROKE_WIDTH);
+
+            state.svg.appendChild(path);
+        }
+
+        /**
+         * Draw a circle subdivided into 6 line spokes (radii)
+         * @param {number} cx - Center X coordinate
+         * @param {number} cy - Center Y coordinate
+         * @param {number} r - Radius
+         * @param {number} baseRotation - Base rotation angle in radians
+         */
+        function drawRadialSpokes(cx, cy, r, baseRotation) {
+            for (let i = 0; i < CONFIG.ARC_SEGMENTS; i++) {
+                const angle = baseRotation + (i * Math.PI) / 3;
+                drawSpoke(cx, cy, r, angle);
+            }
+        }
+
         // ============================================
         // Geometry Generation Engine
         // ============================================
@@ -272,7 +311,7 @@
         /**
          * Generates geometric pattern based on template type
          * Each circle is subdivided into 6 arc segments for animation control
-         * @param {string} type - Template type (separated, yinYang, dualCenter, seedOfLife, concentric, spiral)
+         * @param {string} type - Template type (separated, yinYang, dualCenter, seedOfLife, concentric, spiral, radialSpokes)
          */
         function generateGeometry(type) {
             state.svg.innerHTML = '';
@@ -337,6 +376,19 @@
                     const dynamicDistance = r * (1 + (i * 0.25));
                     const dynamicRadius = r * (0.5 + (i * 0.12));
                     drawSubdividedCircle(cx + dynamicDistance * Math.cos(angle), cy + dynamicDistance * Math.sin(angle), dynamicRadius, angle);
+                }
+
+            } else if (type === 'radialSpokes') {
+                // Central circle with 6 radial spokes
+                drawRadialSpokes(cx, cy, r, ro);
+
+                // 6 satellite circles with radial spokes around the edge of central circle
+                const distance = r * 2;
+                for (let i = 0; i < 6; i++) {
+                    const angle = ro + (i * Math.PI) / 3;
+                    const satelliteCx = cx + distance * Math.cos(angle);
+                    const satelliteCy = cy + distance * Math.sin(angle);
+                    drawRadialSpokes(satelliteCx, satelliteCy, r, ro);
                 }
             }
 
