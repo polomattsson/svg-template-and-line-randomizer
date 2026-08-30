@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SVG Geometry Workspace</title>
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             display: flex;
             flex-direction: column;
@@ -16,6 +19,7 @@
             background-color: #f0f0f0;
             font-family: system-ui, -apple-system, sans-serif;
         }
+
         .controls {
             margin-bottom: 25px;
             display: flex;
@@ -24,18 +28,22 @@
             background: white;
             padding: 15px 25px;
             border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            flex-wrap: wrap;
         }
+
         .control-group {
             display: flex;
             flex-direction: column;
             gap: 5px;
         }
+
         .slider-wrapper {
             display: flex;
             align-items: center;
             gap: 10px;
         }
+
         label {
             font-size: 11px;
             font-weight: 700;
@@ -43,7 +51,10 @@
             color: #7f8c8d;
             letter-spacing: 0.5px;
         }
-        select, input[type="range"], button {
+
+        select,
+        input[type="range"],
+        button {
             padding: 8px 12px;
             font-size: 14px;
             border-radius: 6px;
@@ -51,13 +62,14 @@
             background-color: #fff;
             outline: none;
             height: 38px;
-            box-sizing: border-box;
         }
+
         input[type="range"] {
             width: 160px;
             padding: 5px 0;
             cursor: pointer;
         }
+
         button {
             font-weight: 600;
             background-color: #34495e;
@@ -65,35 +77,50 @@
             border: none;
             cursor: pointer;
             transition: background-color 0.2s, transform 0.1s;
+            padding: 8px 16px;
         }
+
         button:hover {
             background-color: #2c3e50;
         }
+
         button:active {
             transform: scale(0.98);
         }
+
+        button:focus {
+            outline: 2px solid #3498db;
+            outline-offset: 2px;
+        }
+
         .count-text {
             font-weight: 600;
             color: #333;
         }
+
         svg {
             background-color: #ffffff;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
             border-radius: 8px;
         }
+
         path {
             transition: stroke 0.25s ease, stroke-width 0.2s ease;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
         }
     </style>
 </head>
 <body>
-
     <!-- Control Panel -->
     <div class="controls">
         <!-- Template Selection Menu -->
         <div class="control-group">
             <label for="templateSelect">Geometry Template</label>
-            <select id="templateSelect" onchange="changeTemplate(this.value)">
+            <select id="templateSelect" aria-label="Select geometry template">
                 <option value="separated">Separated Outer Circles (Default)</option>
                 <option value="yinYang">Yin Yang Matrix</option>
                 <option value="dualCenter">Dual Center with Inset Circle</option>
@@ -106,53 +133,106 @@
         <!-- Color Theme Selector -->
         <div class="control-group">
             <label for="themeSelect">Color Theme</label>
-            <select id="themeSelect" onchange="changeTheme(this.value)">
+            <select id="themeSelect" aria-label="Select color theme">
                 <option value="vibrant">Vibrant Colors</option>
-				                <option value="black">black</option>
+                <option value="black">Black</option>
                 <option value="pastel">Soft Pastel</option>
                 <option value="neon">Electric Neon</option>
                 <option value="monochrome">Monochrome Gray</option>
             </select>
         </div>
 
-        <!-- Path Slider & Reshuffle Button -->
+        <!-- Path Slider & Controls -->
         <div class="control-group">
-            <label>Active Paths: <span id="countDisplay" class="count-text">15</span> / 42</label>
+            <label for="pathSlider">Active Paths: <span id="countDisplay" class="count-text">15</span> / 42</label>
             <div class="slider-wrapper">
-                <input type="range" id="pathSlider" min="1" max="41" value="15" oninput="updateStrokes(this.value)">
-                <button onclick="reshuffleOrder()">Reshuffle</button>
+                <input type="range" id="pathSlider" min="1" max="41" value="15" aria-label="Number of active paths">
+                <div class="button-group">
+                    <button id="reshuffleBtn" title="Randomize path order">Reshuffle</button>
+                    <button id="clearBtn" title="Clear all strokes">Clear</button>
+                </div>
             </div>
-			
-			    <div class="controls">
-        <button class="btn-clear" onclick="clearAllStrokes()">Clear Strokes</button>
-        <button class="btn-random" onclick="strokeRandomPaths()">Stroke Random Paths</button>
-    </div>
-	
         </div>
     </div>
 
     <!-- SVG Container -->
-    <svg id="geometrySvg" width="600" height="600" viewBox="0 0 600 600"></svg>
+    <svg id="geometrySvg" width="600" height="600" viewBox="0 0 600 600" role="img" aria-label="Interactive SVG geometry workspace"></svg>
 
     <script>
-        const svg = document.getElementById('geometrySvg');
-           const svgNS = "http://www.w3.org/2000/svg";
-        const radius = 100;
-        const centerX = 300;
-        const centerY = 300;
-        
-        let shuffledPaths = [];
+        // ============================================
+        // Configuration Constants
+        // ============================================
+        const CONFIG = {
+            SVG_WIDTH: 600,
+            SVG_HEIGHT: 600,
+            RADIUS: 100,
+            CENTER_X: 300,
+            CENTER_Y: 300,
+            ARC_SEGMENTS: 6,
+            STROKE_WIDTH: 3,
+            MAX_PATHS: 42,
+            SVG_NAMESPACE: "http://www.w3.org/2000/svg"
+        };
 
-        // Predefined theme object mapping array configurations
-        const themes = {
+        // Theme definitions with color palettes
+        const THEMES = {
             vibrant: ["#3498db", "#2ecc71", "#9b59b6", "#f1c40f", "#e67e22", "#e74c3c"],
-			            black: ["#000"],
+            black: ["#000"],
             pastel: ["#a8dadc", "#f4a261", "#e9c46a", "#e76f51", "#b5e2fa", "#fbc4ab"],
             neon: ["#00f5d4", "#7b2cbf", "#9ef01a", "#ff007f", "#3a0ca3", "#4cc9f0"],
             monochrome: ["#222222", "#444444", "#666666", "#888888", "#aaaaaa", "#cccccc"]
         };
 
-        // Helper function to build a single 60-degree arc path element
+        // ============================================
+        // State Management
+        // ============================================
+        const state = {
+            svg: document.getElementById('geometrySvg'),
+            shuffledPaths: [],
+            currentTemplate: 'separated',
+            currentTheme: 'vibrant'
+        };
+
+        // ============================================
+        // Utility Functions
+        // ============================================
+
+        /**
+         * Safely get palette colors, falling back to default if theme doesn't exist
+         */
+        function getPalette(theme) {
+            return THEMES[theme] || THEMES.vibrant;
+        }
+
+        /**
+         * Fisher-Yates shuffle algorithm for randomizing arrays
+         */
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        /**
+         * Get all path elements from the SVG
+         */
+        function getPathElements() {
+            return state.svg.querySelectorAll('path');
+        }
+
+        // ============================================
+        // SVG Drawing Functions
+        // ============================================
+
+        /**
+         * Helper function to build a single 60-degree arc path element
+         * @param {number} cx - Center X coordinate
+         * @param {number} cy - Center Y coordinate
+         * @param {number} r - Radius
+         * @param {number} startAngle - Start angle in radians
+         * @param {number} endAngle - End angle in radians
+         */
         function drawArcSegment(cx, cy, r, startAngle, endAngle) {
             const x1 = cx + r * Math.cos(startAngle);
             const y1 = cy + r * Math.sin(startAngle);
@@ -161,258 +241,219 @@
 
             const d = `M ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2}`;
 
-            const path = document.createElementNS(svgNS, "path");
+            const path = document.createElementNS(CONFIG.SVG_NAMESPACE, "path");
             path.setAttribute("d", d);
             path.setAttribute("fill", "none");
-            path.setAttribute("stroke", "none"); 
-            path.setAttribute("stroke-width", "3");
-            
-            svg.appendChild(path);
+            path.setAttribute("stroke", "none");
+            path.setAttribute("stroke-width", CONFIG.STROKE_WIDTH);
+
+            state.svg.appendChild(path);
         }
 
-        // Helper function to break any complete circle down into 6 distinct paths
+        /**
+         * Break a complete circle down into 6 distinct arc segments
+         * @param {number} cx - Center X coordinate
+         * @param {number} cy - Center Y coordinate
+         * @param {number} r - Radius
+         * @param {number} baseRotation - Base rotation angle in radians
+         */
         function drawSubdividedCircle(cx, cy, r, baseRotation) {
-            for (let i = 0; i < 6; i++) {
+            for (let i = 0; i < CONFIG.ARC_SEGMENTS; i++) {
                 const startAngle = baseRotation + (i * Math.PI) / 3;
                 const endAngle = baseRotation + ((i + 1) * Math.PI) / 3;
                 drawArcSegment(cx, cy, r, startAngle, endAngle);
             }
         }
 
-
-        // Palette of colors to choose from randomly
-        const colorPalette = ["#3498db", "#9b59b6", "#e67e22", "#1abc9c", "#f1c40f", "#34495e"];
-
-        function populateSvgPattern(svgId, cx, cy, r, strokeColor = "#333", strokeWidth = "1.5") {
-            const svg = document.getElementById(svgId);
-            const svgNS = "http://www.w3.org/2000/svg";
-            const rotationOffset = 30 * (Math.PI / 180); 
-
-            function drawSubdividedCircle(x, y) {
-                // 1. Circle path
-                const circlePath = document.createElementNS(svgNS, "path");
-                const dCircle = `
-                    M ${x - r} ${y} 
-                    A ${r} ${r} 0 1 0 ${x + r} ${y} 
-                    A ${r} ${r} 0 1 0 ${x - r} ${y}
-                `;
-                circlePath.setAttribute("d", dCircle);
-                circlePath.setAttribute("fill", "none");
-                circlePath.setAttribute("stroke", strokeColor);
-                circlePath.setAttribute("stroke-width", strokeWidth);
-                circlePath.setAttribute("class", "circle-boundary"); // Class for targeting boundaries
-
-
-                // 2. Individual spoke paths
-                for (let i = 0; i < 6; i++) {
-                    const angle = (i * (Math.PI / 3)) + rotationOffset; 
-                    const targetX = x + r * Math.cos(angle);
-                    const targetY = y + r * Math.sin(angle);
-
-                    const linePath = document.createElementNS(svgNS, "path");
-                    const dLine = `M ${x} ${y} L ${targetX} ${targetY}`;
-                    
-                    linePath.setAttribute("d", dLine);
-                    linePath.setAttribute("fill", "none");
-                    linePath.setAttribute("stroke", strokeColor);
-                    linePath.setAttribute("stroke-width", strokeWidth);
-                    linePath.setAttribute("class", "subdivision-spoke"); // Class for targeting spokes
-                    
-                    svg.appendChild(linePath);
-                }
-            }
-
-            // Generate structural base
-            drawSubdividedCircle(cx, cy);
-            for (let i = 0; i < 6; i++) {
-                    const angle = (i * (Math.PI / 3)) + rotationOffset; 
-                const newCx = cx + r * 2 * Math.cos(angle);
-                const newCy = cy + r * 2 * Math.sin(angle);
-                
-                drawSubdividedCircle(newCx, newCy);
-            }
-        }
+        // ============================================
+        // Geometry Generation Engine
+        // ============================================
 
         /**
-         * Algorithm 1: Clears/hides the stroke from all path elements
+         * Generates geometric pattern based on template type
+         * Each circle is subdivided into 6 arc segments for animation control
+         * @param {string} type - Template type (separated, yinYang, dualCenter, seedOfLife, concentric, spiral)
          */
-        function clearAllStrokes() {
-            const allPaths = document.querySelectorAll("#geometrySvg path");
-            allPaths.forEach(path => {
-                // Setting to "none" cleanly strips the stroke asset rendering away
-                path.setAttribute("stroke", "none");
-            });
-        }
-
-        /**
-         * Algorithm 2: Random selection and structural color variation injection
-         */
-        function strokeRandomPaths() {
-            // First clear existing setup to see the new randomized layout clearly
-            clearAllStrokes();
-
-            const spokes = document.querySelectorAll(".subdivision-spoke");
-            const circles = document.querySelectorAll(".circle-boundary");
-
-            // Probability factor configuration (e.g., 40% chance of being active)
-            const selectionProbability = 0.4;
-
-            const selectionProbability2 = 0;
-            // Process Spokes with random stroke activation and random palette colors
-            spokes.forEach(path => {
-                if (Math.random() < selectionProbability) {
-                    const randomColor = colorPalette[Math.floor(Math.random() * colorPalette.length)];
-                    path.setAttribute("stroke", randomColor);
-                    path.setAttribute("stroke-width", "2.5"); // Thicker for artistic emphasis
-                }
-            });
-
-            // Process Circles with an alternative subtle constraint setup
-            circles.forEach(path => {
-                if (Math.random() < selectionProbability2) {
-                    const randomColor = colorPalette[Math.floor(Math.random() * colorPalette.length)];
-                    path.setAttribute("stroke", randomColor);
-                    path.setAttribute("stroke-width", "1.5");
-                }
-            });
-        }
-
-        // Initialize pattern
-        window.onload = function() {
-            populateSvgPattern("geometrySvg", 300, 300, 100, "#2c3e50", "1.5");
-        };
-
-
-
-
-
-
-
-
-
-        // --- Template Generator Engine ---
         function generateGeometry(type) {
-            svg.innerHTML = '';
-            const rotationOffset = Math.PI / 6;
+            state.svg.innerHTML = '';
+            state.currentTemplate = type;
+            const ro = Math.PI / 6; // rotationOffset
+            const r = CONFIG.RADIUS;
+            const cx = CONFIG.CENTER_X;
+            const cy = CONFIG.CENTER_Y;
 
             if (type === 'separated') {
-                const distance = radius * 2;
-                drawSubdividedCircle(centerX, centerY, radius, rotationOffset);
+                const distance = r * 2;
+                drawSubdividedCircle(cx, cy, r, ro);
                 for (let i = 0; i < 6; i++) {
-                    const angle = rotationOffset + (i * Math.PI) / 3;
-                    drawSubdividedCircle(centerX + distance * Math.cos(angle), centerY + distance * Math.sin(angle), radius, rotationOffset);
+                    const angle = ro + (i * Math.PI) / 3;
+                    drawSubdividedCircle(cx + distance * Math.cos(angle), cy + distance * Math.sin(angle), r, ro);
                 }
 
             } else if (type === 'yinYang') {
-                const outerRadius = radius * 2;
-                drawSubdividedCircle(centerX, centerY, outerRadius, 0);
+                const outerRadius = r * 2;
+                drawSubdividedCircle(cx, cy, outerRadius, 0);
 
-                const mediumRadius = radius;
-                const topCenterY = centerY - mediumRadius;
-                const bottomCenterY = centerY + mediumRadius;
-                drawSubdividedCircle(centerX, topCenterY, mediumRadius, 30);
-                drawSubdividedCircle(centerX, bottomCenterY, mediumRadius, -30);
+                const mediumRadius = r;
+                const topCenterY = cy - mediumRadius;
+                const bottomCenterY = cy + mediumRadius;
+                drawSubdividedCircle(cx, topCenterY, mediumRadius, 30);
+                drawSubdividedCircle(cx, bottomCenterY, mediumRadius, -30);
 
-                const smallRadius = radius * 0.25;
-                drawSubdividedCircle(centerX, topCenterY, smallRadius, 0);
-                drawSubdividedCircle(centerX, bottomCenterY, smallRadius, 0);
-
-
+                const smallRadius = r * 0.25;
+                drawSubdividedCircle(cx, topCenterY, smallRadius, 0);
+                drawSubdividedCircle(cx, bottomCenterY, smallRadius, 0);
 
             } else if (type === 'dualCenter') {
-                const leftCircleX = centerX - radius;
-                const rightCircleX = centerX + radius;
-                drawSubdividedCircle(leftCircleX, centerY, radius, 0);
-                drawSubdividedCircle(rightCircleX, centerY, radius, 0);
-                drawSubdividedCircle(centerX, centerY, radius * 0.5, 0);
+                const leftCircleX = cx - r;
+                const rightCircleX = cx + r;
+                drawSubdividedCircle(leftCircleX, cy, r, 0);
+                drawSubdividedCircle(rightCircleX, cy, r, 0);
+                drawSubdividedCircle(cx, cy, r * 0.5, 0);
 
-                const satelliteDistance = radius * 2.2;
+                const satelliteDistance = r * 2.2;
                 for (let i = 0; i < 4; i++) {
-                    const angle = (Math.PI / 4) + (i * Math.PI / 2); 
-                    drawSubdividedCircle(centerX + satelliteDistance * Math.cos(angle), centerY + satelliteDistance * Math.sin(angle), radius * 0.7, angle);
+                    const angle = (Math.PI / 4) + (i * Math.PI / 2);
+                    drawSubdividedCircle(cx + satelliteDistance * Math.cos(angle), cy + satelliteDistance * Math.sin(angle), r * 0.7, angle);
                 }
 
             } else if (type === 'seedOfLife') {
-                const distance = radius; 
-                drawSubdividedCircle(centerX, centerY, radius, 0); 
+                const distance = r;
+                drawSubdividedCircle(cx, cy, r, 0);
                 for (let i = 0; i < 6; i++) {
                     const angle = (i * Math.PI) / 3;
-                    drawSubdividedCircle(centerX + distance * Math.cos(angle), centerY + distance * Math.sin(angle), radius, 0);
+                    drawSubdividedCircle(cx + distance * Math.cos(angle), cy + distance * Math.sin(angle), r, 0);
                 }
 
             } else if (type === 'concentric') {
                 for (let i = 1; i <= 7; i++) {
-                    drawSubdividedCircle(centerX, centerY, radius * (i * 0.4), rotationOffset * i);
+                    drawSubdividedCircle(cx, cy, r * (i * 0.4), ro * i);
                 }
 
             } else if (type === 'spiral') {
-                drawSubdividedCircle(centerX, centerY, radius * 0.5, rotationOffset);
+                drawSubdividedCircle(cx, cy, r * 0.5, ro);
                 for (let i = 0; i < 6; i++) {
-                    const angle = rotationOffset + (i * Math.PI) / 3;
-                    const dynamicDistance = radius * (1 + (i * 0.25));
-                    const dynamicRadius = radius * (0.5 + (i * 0.12));
-                    drawSubdividedCircle(centerX + dynamicDistance * Math.cos(angle), centerY + dynamicDistance * Math.sin(angle), dynamicRadius, angle);
+                    const angle = ro + (i * Math.PI) / 3;
+                    const dynamicDistance = r * (1 + (i * 0.25));
+                    const dynamicRadius = r * (0.5 + (i * 0.12));
+                    drawSubdividedCircle(cx + dynamicDistance * Math.cos(angle), cy + dynamicDistance * Math.sin(angle), dynamicRadius, angle);
                 }
             }
 
-            // Assign base colors and execute fresh initialization
+            // Initialize color and shuffle data
             applyThemeColors();
             initializeShuffleOrder();
             updateStrokes(document.getElementById('pathSlider').value);
         }
 
-        // Sets individual dataset colors for all paths depending on selected theme drop down selection
+        // ============================================
+        // Color & Styling Functions
+        // ============================================
+
+        /**
+         * Apply theme colors to all paths
+         * Assigns each path a random color from the current theme palette
+         */
         function applyThemeColors() {
             const currentTheme = document.getElementById('themeSelect').value;
-			const activePalette = themes[currentTheme];
-			const allPaths = svg.querySelectorAll('path');
-			
-			allPaths.forEach(path => {path.dataset.color = activePalette[Math.floor(Math.random() * activePalette.length)];
-			}
-			);
-			}
-			
-			function initializeShuffleOrder() 
-		
-			{shuffledPaths = Array.from(svg.querySelectorAll('path'));
+            state.currentTheme = currentTheme;
+            const palette = getPalette(currentTheme);
+            const paths = getPathElements();
 
-			// Standard execution for uniform structure tracking
-			shuffleArray(shuffledPaths);
-			}
-			
-			// Shared modern helper to randomize array pointers
-			function shuffleArray(array) {for (let i = array.length - 1; i > 0; i--) {
-				const j = Math.floor(Math.random() * (i + 1));
-					[array[i], array[j]] = [array[j], array[i]];}}
-					
-			// Instantly randomizes structural index sequence queue on call
-			function reshuffleOrder() {
-					shuffleArray(shuffledPaths);
-					updateStrokes(document.getElementById('pathSlider').value);
-					}
-					
-			function updateStrokes(count) {document.getElementById('countDisplay').innerText = count;
-						for (let i = 0; i < shuffledPaths.length; i++) {
-						if (i < count) { 
-						shuffledPaths[i].setAttribute("stroke", shuffledPaths[i].dataset.color);
-												} 
-						else {shuffledPaths[i].setAttribute("stroke", "none");
-								}
-							}
-						}
-								
-			function changeTemplate(value) {
-					generateGeometry(value);}
-					
-			function changeTheme(value) {
-					applyThemeColors();
-					updateStrokes(document.getElementById('pathSlider').value);
-			}
-					
-			// Initialize engine default configurations on run hook
-			generateGeometry('separated');
-    
-	</script>
+            paths.forEach(path => {
+                const randomColor = palette[Math.floor(Math.random() * palette.length)];
+                path.dataset.color = randomColor;
+            });
+        }
 
+        /**
+         * Initialize the shuffled paths array with current paths
+         */
+        function initializeShuffleOrder() {
+            state.shuffledPaths = Array.from(getPathElements());
+            shuffleArray(state.shuffledPaths);
+        }
+
+        /**
+         * Update which paths have strokes visible
+         * @param {number} count - Number of paths to show
+         */
+        function updateStrokes(count) {
+            count = Math.max(1, Math.min(count, state.shuffledPaths.length));
+            document.getElementById('countDisplay').textContent = count;
+
+            state.shuffledPaths.forEach((path, index) => {
+                if (index < count) {
+                    path.setAttribute("stroke", path.dataset.color);
+                } else {
+                    path.setAttribute("stroke", "none");
+                }
+            });
+        }
+
+        /**
+         * Clear all strokes from paths
+         */
+        function clearAllStrokes() {
+            const paths = getPathElements();
+            paths.forEach(path => {
+                path.setAttribute("stroke", "none");
+            });
+        }
+
+        // ============================================
+        // Event Handlers
+        // ============================================
+
+        /**
+         * Change the geometry template
+         */
+        function changeTemplate(value) {
+            generateGeometry(value);
+        }
+
+        /**
+         * Change the color theme
+         */
+        function changeTheme(value) {
+            applyThemeColors();
+            updateStrokes(document.getElementById('pathSlider').value);
+        }
+
+        /**
+         * Reshuffle the stroke order
+         */
+        function reshuffleOrder() {
+            shuffleArray(state.shuffledPaths);
+            updateStrokes(document.getElementById('pathSlider').value);
+        }
+
+        // ============================================
+        // Event Listeners Setup
+        // ============================================
+
+        document.getElementById('templateSelect').addEventListener('change', (e) => {
+            changeTemplate(e.target.value);
+        });
+
+        document.getElementById('themeSelect').addEventListener('change', (e) => {
+            changeTheme(e.target.value);
+        });
+
+        document.getElementById('pathSlider').addEventListener('input', (e) => {
+            updateStrokes(e.target.value);
+        });
+
+        document.getElementById('reshuffleBtn').addEventListener('click', reshuffleOrder);
+        document.getElementById('clearBtn').addEventListener('click', clearAllStrokes);
+
+        // ============================================
+        // Initialization
+        // ============================================
+
+        document.addEventListener('DOMContentLoaded', () => {
+            generateGeometry('separated');
+        });
+    </script>
 </body>
 </html>
