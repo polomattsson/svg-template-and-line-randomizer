@@ -122,6 +122,12 @@
                 <input type="range" id="pathSlider" min="1" max="41" value="15" oninput="updateStrokes(this.value)">
                 <button onclick="reshuffleOrder()">Reshuffle</button>
             </div>
+			
+			    <div class="controls">
+        <button class="btn-clear" onclick="clearAllStrokes()">Clear Strokes</button>
+        <button class="btn-random" onclick="strokeRandomPaths()">Stroke Random Paths</button>
+    </div>
+	
         </div>
     </div>
 
@@ -172,6 +178,117 @@
                 drawArcSegment(cx, cy, r, startAngle, endAngle);
             }
         }
+
+
+        // Palette of colors to choose from randomly
+        const colorPalette = ["#3498db", "#9b59b6", "#e67e22", "#1abc9c", "#f1c40f", "#34495e"];
+
+        function populateSvgPattern(svgId, cx, cy, r, strokeColor = "#333", strokeWidth = "1.5") {
+            const svg = document.getElementById(svgId);
+            const svgNS = "http://www.w3.org/2000/svg";
+            const rotationOffset = 30 * (Math.PI / 180); 
+
+            function drawSubdividedCircle(x, y) {
+                // 1. Circle path
+                const circlePath = document.createElementNS(svgNS, "path");
+                const dCircle = `
+                    M ${x - r} ${y} 
+                    A ${r} ${r} 0 1 0 ${x + r} ${y} 
+                    A ${r} ${r} 0 1 0 ${x - r} ${y}
+                `;
+                circlePath.setAttribute("d", dCircle);
+                circlePath.setAttribute("fill", "none");
+                circlePath.setAttribute("stroke", strokeColor);
+                circlePath.setAttribute("stroke-width", strokeWidth);
+                circlePath.setAttribute("class", "circle-boundary"); // Class for targeting boundaries
+
+
+                // 2. Individual spoke paths
+                for (let i = 0; i < 6; i++) {
+                    const angle = (i * (Math.PI / 3)) + rotationOffset; 
+                    const targetX = x + r * Math.cos(angle);
+                    const targetY = y + r * Math.sin(angle);
+
+                    const linePath = document.createElementNS(svgNS, "path");
+                    const dLine = `M ${x} ${y} L ${targetX} ${targetY}`;
+                    
+                    linePath.setAttribute("d", dLine);
+                    linePath.setAttribute("fill", "none");
+                    linePath.setAttribute("stroke", strokeColor);
+                    linePath.setAttribute("stroke-width", strokeWidth);
+                    linePath.setAttribute("class", "subdivision-spoke"); // Class for targeting spokes
+                    
+                    svg.appendChild(linePath);
+                }
+            }
+
+            // Generate structural base
+            drawSubdividedCircle(cx, cy);
+            for (let i = 0; i < 6; i++) {
+                    const angle = (i * (Math.PI / 3)) + rotationOffset; 
+                const newCx = cx + r * 2 * Math.cos(angle);
+                const newCy = cy + r * 2 * Math.sin(angle);
+                
+                drawSubdividedCircle(newCx, newCy);
+            }
+        }
+
+        /**
+         * Algorithm 1: Clears/hides the stroke from all path elements
+         */
+        function clearAllStrokes() {
+            const allPaths = document.querySelectorAll("#geometrySvg path");
+            allPaths.forEach(path => {
+                // Setting to "none" cleanly strips the stroke asset rendering away
+                path.setAttribute("stroke", "none");
+            });
+        }
+
+        /**
+         * Algorithm 2: Random selection and structural color variation injection
+         */
+        function strokeRandomPaths() {
+            // First clear existing setup to see the new randomized layout clearly
+            clearAllStrokes();
+
+            const spokes = document.querySelectorAll(".subdivision-spoke");
+            const circles = document.querySelectorAll(".circle-boundary");
+
+            // Probability factor configuration (e.g., 40% chance of being active)
+            const selectionProbability = 0.4;
+
+            const selectionProbability2 = 0;
+            // Process Spokes with random stroke activation and random palette colors
+            spokes.forEach(path => {
+                if (Math.random() < selectionProbability) {
+                    const randomColor = colorPalette[Math.floor(Math.random() * colorPalette.length)];
+                    path.setAttribute("stroke", randomColor);
+                    path.setAttribute("stroke-width", "2.5"); // Thicker for artistic emphasis
+                }
+            });
+
+            // Process Circles with an alternative subtle constraint setup
+            circles.forEach(path => {
+                if (Math.random() < selectionProbability2) {
+                    const randomColor = colorPalette[Math.floor(Math.random() * colorPalette.length)];
+                    path.setAttribute("stroke", randomColor);
+                    path.setAttribute("stroke-width", "1.5");
+                }
+            });
+        }
+
+        // Initialize pattern
+        window.onload = function() {
+            populateSvgPattern("geometrySvg", 300, 300, 100, "#2c3e50", "1.5");
+        };
+
+
+
+
+
+
+
+
 
         // --- Template Generator Engine ---
         function generateGeometry(type) {
