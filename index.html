@@ -93,6 +93,14 @@
             outline-offset: 2px;
         }
 
+        button.keep-btn {
+            background-color: #27ae60;
+        }
+
+        button.keep-btn:hover {
+            background-color: #229954;
+        }
+
         .count-text {
             font-weight: 600;
             color: #333;
@@ -111,6 +119,16 @@
         .button-group {
             display: flex;
             gap: 10px;
+        }
+
+        .info-bar {
+            font-size: 12px;
+            color: #7f8c8d;
+            padding: 8px 12px;
+            background: #f9f9f9;
+            border-radius: 4px;
+            border-left: 3px solid #3498db;
+            margin-top: 10px;
         }
     </style>
 </head>
@@ -145,15 +163,21 @@
 
         <!-- Path Slider & Controls -->
         <div class="control-group">
-            <label for="pathSlider">Active Paths: <span id="countDisplay" class="count-text">15</span> / 42</label>
+            <label for="pathSlider">Active Paths: <span id="countDisplay" class="count-text">15</span> / <span id="maxDisplay">42</span></label>
             <div class="slider-wrapper">
                 <input type="range" id="pathSlider" min="1" max="41" value="15" aria-label="Number of active paths">
                 <div class="button-group">
                     <button id="reshuffleBtn" title="Randomize path order">Reshuffle</button>
                     <button id="clearBtn" title="Clear all strokes">Clear</button>
+                    <button id="keepBtn" class="keep-btn" title="Keep current paths as a layer">Keep</button>
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- Info Bar -->
+    <div class="info-bar" id="infoBar" style="display: none;">
+        📚 Layers: <strong id="layerCount">0</strong> | <span id="layerInfo"></span>
     </div>
 
     <!-- SVG Container -->
@@ -191,7 +215,9 @@
             svg: document.getElementById('geometrySvg'),
             shuffledPaths: [],
             currentTemplate: 'separated',
-            currentTheme: 'vibrant'
+            currentTheme: 'vibrant',
+            layers: [], // Array to track saved layers
+            layerCount: 0
         };
 
         // ============================================
@@ -216,7 +242,14 @@
         }
 
         /**
-         * Get all path elements from the SVG
+         * Get all direct child paths (not in groups)
+         */
+        function getDirectPaths() {
+            return Array.from(state.svg.children).filter(child => child.tagName === 'path');
+        }
+
+        /**
+         * Get all path elements from the SVG (including in groups)
          */
         function getPathElements() {
             return state.svg.querySelectorAll('path');
@@ -228,11 +261,6 @@
 
         /**
          * Helper function to build a single 60-degree arc path element
-         * @param {number} cx - Center X coordinate
-         * @param {number} cy - Center Y coordinate
-         * @param {number} r - Radius
-         * @param {number} startAngle - Start angle in radians
-         * @param {number} endAngle - End angle in radians
          */
         function drawArcSegment(cx, cy, r, startAngle, endAngle) {
             const x1 = cx + r * Math.cos(startAngle);
@@ -253,10 +281,6 @@
 
         /**
          * Break a complete circle down into 6 distinct arc segments
-         * @param {number} cx - Center X coordinate
-         * @param {number} cy - Center Y coordinate
-         * @param {number} r - Radius
-         * @param {number} baseRotation - Base rotation angle in radians
          */
         function drawSubdividedCircle(cx, cy, r, baseRotation) {
             for (let i = 0; i < CONFIG.ARC_SEGMENTS; i++) {
@@ -268,10 +292,6 @@
 
         /**
          * Draw a line segment from center to edge of circle
-         * @param {number} cx - Center X coordinate
-         * @param {number} cy - Center Y coordinate
-         * @param {number} r - Radius
-         * @param {number} angle - Angle in radians
          */
         function drawSpoke(cx, cy, r, angle) {
             const x1 = cx;
@@ -292,10 +312,6 @@
 
         /**
          * Draw a circle subdivided into 6 line spokes (radii)
-         * @param {number} cx - Center X coordinate
-         * @param {number} cy - Center Y coordinate
-         * @param {number} r - Radius
-         * @param {number} baseRotation - Base rotation angle in radians
          */
         function drawRadialSpokes(cx, cy, r, baseRotation) {
             for (let i = 0; i < CONFIG.ARC_SEGMENTS; i++) {
@@ -305,18 +321,89 @@
         }
 
         // ============================================
+        // Layer Management
+        // ============================================
+
+        /**
+         * Save current direct paths to a new layer group
+         */
+        function keepCurrentPaths() {
+            const directPaths = getDirectPaths();
+            
+            if (directPaths.length === 0) {
+                alert('No paths to save! Create a template first.');
+                return;
+            }
+
+            // Create a new SVG group element
+            const layerGroup = document.createElementNS(CONFIG.SVG_NAMESPACE, "g");
+            layerGroup.setAttribute("class", "geometry-layer");
+            layerGroup.setAttribute("data-layer-index", state.layerCount);
+            
+            const layerLabel = `${state.currentTemplate} (${state.currentTheme})`;
+            layerGroup.setAttribute("data-layer-label", layerLabel);
+
+            // Move all current direct paths to this group
+            directPaths.forEach(path => {
+                layerGroup.appendChild(path);
+            });
+
+            // Add group to SVG
+            state.svg.appendChild(layerGroup);
+
+            // Track layer
+            state.layers.push({
+                index: state.layerCount,
+                label: layerLabel,
+                pathCount: directPaths.length,
+                group: layerGroup
+            });
+
+            state.layerCount++;
+
+            // Update info display
+            updateInfoBar();
+            console.log(`✓ Layer ${state.layerCount} saved: ${directPaths.length} paths (${layerLabel})`);
+
+            // Reset for new template
+            state.shuffledPaths = [];
+            document.getElementById('pathSlider').value = 15;
+            document.getElementById('countDisplay').textContent = 15;
+        }
+
+        /**
+         * Update info bar display
+         */
+        function updateInfoBar() {
+            const infoBar = document.getElementById('infoBar');
+            const layerCountEl = document.getElementById('layerCount');
+            const layerInfoEl = document.getElementById('layerInfo');
+
+            if (state.layers.length === 0) {
+                infoBar.style.display = 'none';
+                return;
+            }
+
+            infoBar.style.display = 'block';
+            layerCountEl.textContent = state.layers.length;
+            
+            const labels = state.layers.map((layer, i) => `${i + 1}. ${layer.label}`).join(' • ');
+            layerInfoEl.textContent = labels;
+        }
+
+        // ============================================
         // Geometry Generation Engine
         // ============================================
 
         /**
          * Generates geometric pattern based on template type
-         * Each circle is subdivided into 6 arc segments for animation control
-         * @param {string} type - Template type (separated, yinYang, dualCenter, seedOfLife, concentric, spiral, radialSpokes)
          */
         function generateGeometry(type) {
-            state.svg.innerHTML = '';
+            // Remove only direct paths, keep groups
+            getDirectPaths().forEach(path => path.remove());
+
             state.currentTemplate = type;
-            const ro = Math.PI / 6; // rotationOffset
+            const ro = Math.PI / 6;
             const r = CONFIG.RADIUS;
             const cx = CONFIG.CENTER_X;
             const cy = CONFIG.CENTER_Y;
@@ -379,10 +466,7 @@
                 }
 
             } else if (type === 'radialSpokes') {
-                // Central circle with 6 radial spokes
                 drawRadialSpokes(cx, cy, r, ro);
-
-                // 6 satellite circles with radial spokes around the edge of central circle
                 const distance = r * 2;
                 for (let i = 0; i < 6; i++) {
                     const angle = ro + (i * Math.PI) / 3;
@@ -403,32 +487,39 @@
         // ============================================
 
         /**
-         * Apply theme colors to all paths
-         * Assigns each path a random color from the current theme palette
+         * Apply theme colors to direct paths only
          */
         function applyThemeColors() {
             const currentTheme = document.getElementById('themeSelect').value;
             state.currentTheme = currentTheme;
             const palette = getPalette(currentTheme);
-            const paths = getPathElements();
+            const directPaths = getDirectPaths();
 
-            paths.forEach(path => {
+            directPaths.forEach(path => {
                 const randomColor = palette[Math.floor(Math.random() * palette.length)];
                 path.dataset.color = randomColor;
             });
         }
 
         /**
-         * Initialize the shuffled paths array with current paths
+         * Initialize the shuffled paths array with direct paths only
          */
         function initializeShuffleOrder() {
-            state.shuffledPaths = Array.from(getPathElements());
+            state.shuffledPaths = getDirectPaths();
             shuffleArray(state.shuffledPaths);
+            updateMaxDisplay();
+        }
+
+        /**
+         * Update max display for path count
+         */
+        function updateMaxDisplay() {
+            document.getElementById('maxDisplay').textContent = state.shuffledPaths.length;
+            document.getElementById('pathSlider').max = Math.max(1, state.shuffledPaths.length - 1);
         }
 
         /**
          * Update which paths have strokes visible
-         * @param {number} count - Number of paths to show
          */
         function updateStrokes(count) {
             count = Math.max(1, Math.min(count, state.shuffledPaths.length));
@@ -444,11 +535,11 @@
         }
 
         /**
-         * Clear all strokes from paths
+         * Clear all strokes from direct paths only
          */
         function clearAllStrokes() {
-            const paths = getPathElements();
-            paths.forEach(path => {
+            const directPaths = getDirectPaths();
+            directPaths.forEach(path => {
                 path.setAttribute("stroke", "none");
             });
         }
@@ -457,24 +548,15 @@
         // Event Handlers
         // ============================================
 
-        /**
-         * Change the geometry template
-         */
         function changeTemplate(value) {
             generateGeometry(value);
         }
 
-        /**
-         * Change the color theme
-         */
         function changeTheme(value) {
             applyThemeColors();
             updateStrokes(document.getElementById('pathSlider').value);
         }
 
-        /**
-         * Reshuffle the stroke order
-         */
         function reshuffleOrder() {
             shuffleArray(state.shuffledPaths);
             updateStrokes(document.getElementById('pathSlider').value);
@@ -498,6 +580,10 @@
 
         document.getElementById('reshuffleBtn').addEventListener('click', reshuffleOrder);
         document.getElementById('clearBtn').addEventListener('click', clearAllStrokes);
+        document.getElementById('keepBtn').addEventListener('click', () => {
+            keepCurrentPaths();
+            generateGeometry('separated');
+        });
 
         // ============================================
         // Initialization
