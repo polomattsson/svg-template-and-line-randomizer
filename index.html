@@ -101,6 +101,14 @@
             background-color: #229954;
         }
 
+        button.export-btn {
+            background-color: #e67e22;
+        }
+
+        button.export-btn:hover {
+            background-color: #d35400;
+        }
+
         .count-text {
             font-weight: 600;
             color: #333;
@@ -129,6 +137,13 @@
             border-radius: 4px;
             border-left: 3px solid #3498db;
             margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .info-text {
+            flex: 1;
         }
     </style>
 </head>
@@ -169,7 +184,8 @@
                 <div class="button-group">
                     <button id="reshuffleBtn" title="Randomize path order">Reshuffle</button>
                     <button id="clearBtn" title="Clear all strokes">Clear</button>
-                    <button id="keepBtn" class="keep-btn" title="Keep current paths as a layer">Keep</button>
+                    <button id="keepBtn" class="keep-btn" title="Keep stroked paths as a layer">Keep</button>
+                    <button id="exportBtn" class="export-btn" title="Export SVG file">Export SVG</button>
                 </div>
             </div>
         </div>
@@ -177,7 +193,9 @@
 
     <!-- Info Bar -->
     <div class="info-bar" id="infoBar" style="display: none;">
-        📚 Layers: <strong id="layerCount">0</strong> | <span id="layerInfo"></span>
+        <div class="info-text">
+            📚 Layers: <strong id="layerCount">0</strong> | <span id="layerInfo"></span>
+        </div>
     </div>
 
     <!-- SVG Container -->
@@ -246,6 +264,16 @@
          */
         function getDirectPaths() {
             return Array.from(state.svg.children).filter(child => child.tagName === 'path');
+        }
+
+        /**
+         * Get all direct paths that have a stroke (visible)
+         */
+        function getStrokedPaths() {
+            return getDirectPaths().filter(path => {
+                const stroke = path.getAttribute('stroke');
+                return stroke && stroke !== 'none';
+            });
         }
 
         /**
@@ -325,13 +353,13 @@
         // ============================================
 
         /**
-         * Save current direct paths to a new layer group
+         * Save only stroked paths to a new layer group
          */
         function keepCurrentPaths() {
-            const directPaths = getDirectPaths();
+            const strokedPaths = getStrokedPaths();
             
-            if (directPaths.length === 0) {
-                alert('No paths to save! Create a template first.');
+            if (strokedPaths.length === 0) {
+                alert('No stroked paths to save! Apply colors to paths first.');
                 return;
             }
 
@@ -343,9 +371,10 @@
             const layerLabel = `${state.currentTemplate} (${state.currentTheme})`;
             layerGroup.setAttribute("data-layer-label", layerLabel);
 
-            // Move all current direct paths to this group
-            directPaths.forEach(path => {
-                layerGroup.appendChild(path);
+            // Clone and move only stroked paths to this group
+            strokedPaths.forEach(path => {
+                const clonedPath = path.cloneNode(true);
+                layerGroup.appendChild(clonedPath);
             });
 
             // Add group to SVG
@@ -355,7 +384,7 @@
             state.layers.push({
                 index: state.layerCount,
                 label: layerLabel,
-                pathCount: directPaths.length,
+                pathCount: strokedPaths.length,
                 group: layerGroup
             });
 
@@ -363,12 +392,10 @@
 
             // Update info display
             updateInfoBar();
-            console.log(`✓ Layer ${state.layerCount} saved: ${directPaths.length} paths (${layerLabel})`);
+            console.log(`✓ Layer ${state.layerCount} saved: ${strokedPaths.length} stroked paths (${layerLabel})`);
 
-            // Reset for new template
-            state.shuffledPaths = [];
-            document.getElementById('pathSlider').value = 15;
-            document.getElementById('countDisplay').textContent = 15;
+            // Clear all strokes from direct paths
+            clearAllStrokes();
         }
 
         /**
@@ -384,11 +411,37 @@
                 return;
             }
 
-            infoBar.style.display = 'block';
+            infoBar.style.display = 'flex';
             layerCountEl.textContent = state.layers.length;
             
             const labels = state.layers.map((layer, i) => `${i + 1}. ${layer.label}`).join(' • ');
             layerInfoEl.textContent = labels;
+        }
+
+        /**
+         * Export SVG file
+         */
+        function exportSVG() {
+            // Create a clone of the SVG for export
+            const svgClone = state.svg.cloneNode(true);
+            
+            // Convert to string
+            const svgString = new XMLSerializer().serializeToString(svgClone);
+            
+            // Create blob
+            const blob = new Blob([svgString], { type: 'image/svg+xml' });
+            
+            // Create download link
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `geometry-${Date.now()}.svg`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            console.log('✓ SVG exported successfully');
         }
 
         // ============================================
@@ -580,10 +633,12 @@
 
         document.getElementById('reshuffleBtn').addEventListener('click', reshuffleOrder);
         document.getElementById('clearBtn').addEventListener('click', clearAllStrokes);
+        
         document.getElementById('keepBtn').addEventListener('click', () => {
             keepCurrentPaths();
-            generateGeometry('separated');
         });
+
+        document.getElementById('exportBtn').addEventListener('click', exportSVG);
 
         // ============================================
         // Initialization
