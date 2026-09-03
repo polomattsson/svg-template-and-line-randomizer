@@ -5,162 +5,55 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SVG Geometry Workspace</title>
     <style>
-        * {
-            box-sizing: border-box;
-        }
+*{box-sizing:border-box}
+body{margin:0;background-color:#f0f0f0;font-family:system-ui,-apple-system,sans-serif}
+.app-wrapper{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;margin:0}
+.controls{margin-bottom:0;display:flex;margin-bottom:10px;gap:10px;color:#FFF;background:transparent;padding:15px 10px;border-radius:8px;flex-wrap:wrap}
+.control-group{display:flex;flex-direction:column;gap:5px}
+.slider-wrapper{display:flex;align-items:center;gap:10px}
+@media (max-width: 767px) {
+.controls{margin-bottom:0;display:grid;place-content:center;margin-bottom:10px;gap:0;background:transparent;padding:0 10px;padding-bottom:10px;border-radius:8px;flex-wrap:wrap}
+.button-group{display:flex;align-items:center;gap:10px;margin-top:15px;height:20px}
+}
+@media (min-width: 768px) {
+.button-group{display:flex;align-items:center;gap:10px;margin-top:30px;height:20px}
+}
+label{font-size:13px;margin-left:5px;margin-top:10px;color:#7f8c8d;letter-spacing:.5px}
+select,input[type="range"],button{border:1px solid #ccc;background:transparent;outline:none}
+button{font-size:10px;background-color:#1e90ff;color:#fff;border:none;cursor:pointer;text-transform:uppercase;transition:background-color 0.2s,transform .1s;padding:4px 8px}
+button:hover{background-color:#06c}
+button:active{transform:scale(0.98)}
+button:focus{outline:2px solid #3498db;outline-offset:2px}
+button.keep-btn{background-color:#27ae60}
+button.keep-btn:hover{background-color:#219150}
+button.clear-btn{background-color:#a6a6a6}
+button.clear-btn:hover{background-color:gray}
+button.export-btn{background-color:#e67e22}
+button.export-btn:hover{background-color:#d35400}
+svg{background-color:transparent;border-radius:8px;border:0 solid #fff;margin-bottom:25px}
+path{transition:stroke .25s ease,stroke-width .2s ease}
 
-        body {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            background-color: #f0f0f0;
-            font-family: system-ui, -apple-system, sans-serif;
-        }
-
-        .controls {
-            margin-bottom: 25px;
-            display: flex;
-            align-items: flex-end;
-            gap: 20px;
-            background: white;
-            padding: 15px 25px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-            flex-wrap: wrap;
-        }
-
-        .control-group {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .slider-wrapper {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        label {
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            color: #7f8c8d;
-            letter-spacing: 0.5px;
-        }
-
-        select,
-        input[type="range"],
-        button {
-            padding: 8px 12px;
-            font-size: 14px;
-            border-radius: 6px;
-            border: 1px solid #ccc;
-            background-color: #fff;
-            outline: none;
-            height: 38px;
-        }
-
-        input[type="range"] {
-            width: 160px;
-            padding: 5px 0;
-            cursor: pointer;
-        }
-
-        button {
-            font-weight: 600;
-            background-color: #34495e;
-            color: white;
-            border: none;
-            cursor: pointer;
-            transition: background-color 0.2s, transform 0.1s;
-            padding: 8px 16px;
-        }
-
-        button:hover {
-            background-color: #2c3e50;
-        }
-
-        button:active {
-            transform: scale(0.98);
-        }
-
-        button:focus {
-            outline: 2px solid #3498db;
-            outline-offset: 2px;
-        }
-
-        button.keep-btn {
-            background-color: #27ae60;
-        }
-
-        button.keep-btn:hover {
-            background-color: #229954;
-        }
-
-        button.export-btn {
-            background-color: #e67e22;
-        }
-
-        button.export-btn:hover {
-            background-color: #d35400;
-        }
-
-        .count-text {
-            font-weight: 600;
-            color: #333;
-        }
-
-        svg {
-            background-color: #ffffff;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-            border-radius: 8px;
-        }
-
-        path {
-            transition: stroke 0.25s ease, stroke-width 0.2s ease;
-        }
-
-        .button-group {
-            display: flex;
-            gap: 10px;
-        }
-
-        .info-bar {
-            font-size: 12px;
-            color: #7f8c8d;
-            padding: 8px 12px;
-            background: #f9f9f9;
-            border-radius: 4px;
-            border-left: 3px solid #3498db;
-            margin-top: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .info-text {
-            flex: 1;
-        }
+.info-bar{font-size:12px;color:#7f8c8d;padding:8px 12px;background:#f9f9f9;border-radius:4px;border-left:3px solid #3498db;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.info-text{flex:1}
     </style>
 </head>
 <body>
+    <div class="app-wrapper">
     <!-- Control Panel -->
     <div class="controls">
         <!-- Template Selection Menu -->
         <div class="control-group">
-            <label for="templateSelect">Geometry Template</label>
+            <label for="templateSelect">Template</label>
             <select id="templateSelect" aria-label="Select geometry template">
-                <option value="separated">Separated Outer Circles (Default)</option>
+                <option value="threeDividedCirclesAndSevenCircles">3 Divided Circles + 7 Circles</option>
+				<option value="twoDividedCircles">2 Divided Circles</option>
+				<option value="oneDividedCircle">1 Divided Circles</option>
+				<option value="sevenCircles">7 Circles</option>
+				<option value="radialSpokes">Radial Spokes</option>
+				<option value="radialSpokesAndSevenCircles">Radial Spokes + 7 Circles</option>
                 <option value="yinYang">Yin Yang Matrix</option>
-                <option value="dualCenter">Dual Center with Inset Circle</option>
                 <option value="seedOfLife">Seed of Life (Overlapping Intersect)</option>
                 <option value="concentric">Nested Target (Concentric)</option>
-                <option value="spiral">Expanding Star Spiral</option>
-                <option value="radialSpokes">Radial Spokes</option>
             </select>
         </div>
 
@@ -168,9 +61,11 @@
         <div class="control-group">
             <label for="themeSelect">Color Theme</label>
             <select id="themeSelect" aria-label="Select color theme">
+				<option value="blue">Blue</option>
+				<option value="black">Black</option>
+				<option value="white">White</option>
                 <option value="vibrant">Vibrant Colors</option>
-                <option value="black">Black</option>
-                <option value="pastel">Soft Pastel</option>
+				<option value="pastel">Soft Pastel</option>
                 <option value="neon">Electric Neon</option>
                 <option value="monochrome">Monochrome Gray</option>
             </select>
@@ -178,17 +73,17 @@
 
         <!-- Path Slider & Controls -->
         <div class="control-group">
-            <label for="pathSlider">Active Paths: <span id="countDisplay" class="count-text">15</span> / <span id="maxDisplay">42</span></label>
+			            <label for="pathSlider">Active Paths: <span id="countDisplay" class="count-text">15</span> / <span id="maxDisplay">42</span></label>
             <div class="slider-wrapper">
                 <input type="range" id="pathSlider" min="1" max="41" value="15" aria-label="Number of active paths">
-                <div class="button-group">
+				</div>
+        </div>
+		                <div class="button-group">
                     <button id="reshuffleBtn" title="Randomize path order">Reshuffle</button>
-                    <button id="clearBtn" title="Clear all strokes">Clear</button>
-                    <button id="keepBtn" class="keep-btn" title="Keep stroked paths as a layer">Keep</button>
+					 <button id="keepBtn" class="keep-btn" title="Keep stroked paths as a layer">Keep</button>
+                    <button id="clearBtn" class="clear-btn" title="Clear all strokes">Clear</button>
                     <button id="exportBtn" class="export-btn" title="Export SVG file">Export SVG</button>
                 </div>
-            </div>
-        </div>
     </div>
 
     <!-- Info Bar -->
@@ -199,8 +94,8 @@
     </div>
 
     <!-- SVG Container -->
-    <svg id="geometrySvg" width="600" height="600" viewBox="0 0 600 600" role="img" aria-label="Interactive SVG geometry workspace"></svg>
-
+    <svg id="geometrySvg" viewBox="0 0 600 600" role="img" aria-label="Interactive SVG geometry workspace"></svg>
+    </div>
     <script>
         // ============================================
         // Configuration Constants
@@ -213,16 +108,18 @@
             CENTER_Y: 300,
             ARC_SEGMENTS: 6,
             STROKE_WIDTH: 3,
-            MAX_PATHS: 42,
+            MAX_PATHS: 142,
             SVG_NAMESPACE: "http://www.w3.org/2000/svg"
         };
 
         // Theme definitions with color palettes
         const THEMES = {
+			blue: ["#1e90ff"],
             vibrant: ["#3498db", "#2ecc71", "#9b59b6", "#f1c40f", "#e67e22", "#e74c3c"],
-            black: ["#000"],
             pastel: ["#a8dadc", "#f4a261", "#e9c46a", "#e76f51", "#b5e2fa", "#fbc4ab"],
             neon: ["#00f5d4", "#7b2cbf", "#9ef01a", "#ff007f", "#3a0ca3", "#4cc9f0"],
+			black: ["#000000"],
+			white: ["#ffffff"],
             monochrome: ["#222222", "#444444", "#666666", "#888888", "#aaaaaa", "#cccccc"]
         };
 
@@ -232,8 +129,8 @@
         const state = {
             svg: document.getElementById('geometrySvg'),
             shuffledPaths: [],
-            currentTemplate: 'separated',
-            currentTheme: 'vibrant',
+            currentTemplate: 'threeDividedCirclesAndSevenCircles',
+            currentTheme: 'blue',
             layers: [], // Array to track saved layers
             layerCount: 0
         };
@@ -461,63 +358,35 @@
             const cx = CONFIG.CENTER_X;
             const cy = CONFIG.CENTER_Y;
 
-            if (type === 'separated') {
+            if (type === 'threeDividedCirclesAndSevenCircles') {
                 const distance = r * 2;
-                drawSubdividedCircle(cx, cy, r, ro);
+					drawSubdividedCircle(cx, cy, r, ro);
+					drawSubdividedCircle(cx, cy, r +100, ro +33);
+					drawSubdividedCircle(cx, cy, r +200, ro +0);
                 for (let i = 0; i < 6; i++) {
                     const angle = ro + (i * Math.PI) / 3;
                     drawSubdividedCircle(cx + distance * Math.cos(angle), cy + distance * Math.sin(angle), r, ro);
                 }
-
-            } else if (type === 'yinYang') {
-                const outerRadius = r * 2;
-                drawSubdividedCircle(cx, cy, outerRadius, 0);
-
-                const mediumRadius = r;
-                const topCenterY = cy - mediumRadius;
-                const bottomCenterY = cy + mediumRadius;
-                drawSubdividedCircle(cx, topCenterY, mediumRadius, 30);
-                drawSubdividedCircle(cx, bottomCenterY, mediumRadius, -30);
-
-                const smallRadius = r * 0.25;
-                drawSubdividedCircle(cx, topCenterY, smallRadius, 0);
-                drawSubdividedCircle(cx, bottomCenterY, smallRadius, 0);
-
-            } else if (type === 'dualCenter') {
-                const leftCircleX = cx - r;
-                const rightCircleX = cx + r;
-                drawSubdividedCircle(leftCircleX, cy, r, 0);
-                drawSubdividedCircle(rightCircleX, cy, r, 0);
-                drawSubdividedCircle(cx, cy, r * 0.5, 0);
-
-                const satelliteDistance = r * 2.2;
-                for (let i = 0; i < 4; i++) {
-                    const angle = (Math.PI / 4) + (i * Math.PI / 2);
-                    drawSubdividedCircle(cx + satelliteDistance * Math.cos(angle), cy + satelliteDistance * Math.sin(angle), r * 0.7, angle);
+            } 
+			else if (type === 'twoDividedCircles') {
+					drawSubdividedCircle(cx, cy, r, ro);
+					drawSubdividedCircle(cx, cy, r +200, ro +0);
                 }
-
-            } else if (type === 'seedOfLife') {
-                const distance = r;
-                drawSubdividedCircle(cx, cy, r, 0);
-                for (let i = 0; i < 6; i++) {
-                    const angle = (i * Math.PI) / 3;
-                    drawSubdividedCircle(cx + distance * Math.cos(angle), cy + distance * Math.sin(angle), r, 0);
+				
+			 else if (type === 'oneDividedCircle') {
+					drawSubdividedCircle(cx, cy, r +200, ro +0);
                 }
-
-            } else if (type === 'concentric') {
-                for (let i = 1; i <= 7; i++) {
-                    drawSubdividedCircle(cx, cy, r * (i * 0.4), ro * i);
-                }
-
-            } else if (type === 'spiral') {
-                drawSubdividedCircle(cx, cy, r * 0.5, ro);
+				
+             else if (type === 'sevenCircles') {
+                drawSubdividedCircle(cx, cy, r, ro);
+					const distance = r * 2;
                 for (let i = 0; i < 6; i++) {
                     const angle = ro + (i * Math.PI) / 3;
-                    const dynamicDistance = r * (1 + (i * 0.25));
-                    const dynamicRadius = r * (0.5 + (i * 0.12));
-                    drawSubdividedCircle(cx + dynamicDistance * Math.cos(angle), cy + dynamicDistance * Math.sin(angle), dynamicRadius, angle);
+                    const satelliteCx = cx + distance * Math.cos(angle);
+                    const satelliteCy = cy + distance * Math.sin(angle);
+                    drawSubdividedCircle(cx + distance * Math.cos(angle), cy + distance * Math.sin(angle), r, ro);
                 }
-
+				
             } else if (type === 'radialSpokes') {
                 drawRadialSpokes(cx, cy, r, ro);
                 const distance = r * 2;
@@ -527,6 +396,47 @@
                     const satelliteCy = cy + distance * Math.sin(angle);
                     drawRadialSpokes(satelliteCx, satelliteCy, r, ro);
                 }
+				            } else if (type === 'radialSpokesAndSevenCircles') {
+                drawSubdividedCircle(cx, cy, r, ro);
+                drawRadialSpokes(cx, cy, r, ro);
+                const distance = r * 2;
+                for (let i = 0; i < 6; i++) {
+                    const angle = ro + (i * Math.PI) / 3;
+                    const satelliteCx = cx + distance * Math.cos(angle);
+                    const satelliteCy = cy + distance * Math.sin(angle);
+                    drawRadialSpokes(satelliteCx, satelliteCy, r, ro);
+                    drawSubdividedCircle(cx + distance * Math.cos(angle), cy + distance * Math.sin(angle), r, ro);
+                }
+				
+            } else if (type === 'yinYang') {
+                const outerRadius = r * 3;
+                drawSubdividedCircle(cx, cy, outerRadius, ro +0);
+
+                const mediumRadius = outerRadius / 2;
+                const topCenterY = cy - mediumRadius;
+                const bottomCenterY = cy + mediumRadius;
+                drawSubdividedCircle(cx, topCenterY, mediumRadius, ro +0);
+                drawSubdividedCircle(cx, bottomCenterY, mediumRadius, ro +0);
+
+                const smallRadius = r * 0.5;
+                drawSubdividedCircle(cx, topCenterY, smallRadius, ro +0);
+                drawSubdividedCircle(cx, bottomCenterY, smallRadius, ro +0);
+                }
+
+             else if (type === 'seedOfLife') {
+                const distance = r;
+                drawSubdividedCircle(cx, cy, r, 0);
+                for (let i = 0; i < 6; i++) {
+                    const angle = (i * Math.PI) / 3;
+                    drawSubdividedCircle(cx + distance * Math.cos(angle), cy + distance * Math.sin(angle), r, 0);
+
+                }
+
+            } else if (type === 'concentric') {
+                for (let i = 1; i <= 7; i++) {
+                    drawSubdividedCircle(cx, cy, r * (i * 0.4), ro * i);
+                }
+				
             }
 
             // Initialize color and shuffle data
@@ -568,7 +478,7 @@
          */
         function updateMaxDisplay() {
             document.getElementById('maxDisplay').textContent = state.shuffledPaths.length;
-            document.getElementById('pathSlider').max = Math.max(1, state.shuffledPaths.length - 1);
+            document.getElementById('pathSlider').max = Math.max(1, state.shuffledPaths.length -1);
         }
 
         /**
@@ -645,8 +555,7 @@
         // ============================================
 
         document.addEventListener('DOMContentLoaded', () => {
-            generateGeometry('separated');
+            generateGeometry('threeDividedCirclesAndSevenCircles');
         });
     </script>
 </body>
-</html>
