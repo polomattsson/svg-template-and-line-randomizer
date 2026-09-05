@@ -10,7 +10,6 @@ Adjust amount of paths with a slider.
 Click Keep - saves all paths as a new layer group.
 
 Choose another template - to continue creating.
-
 Click Keep again - adds another layer.
 
 Repeat to build your unique composition.
