@@ -1,9 +1,6 @@
 # svg-template-and-line-randomizer
 For creating SVG geometric lines, curves, drawings, symbols, logos, icons.
 
-SVG template and line randomizer
-For creating SVG geometric lines, drawings, symbols, logos, icons.
-
 How It Works:
 
 Choose a geometry template.
