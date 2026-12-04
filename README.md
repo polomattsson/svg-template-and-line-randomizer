@@ -1,17 +1,30 @@
-# svg-template-and-line-randomizer
-For creating SVG geometric lines, curves, drawings, symbols, logos, icons.
+# SVG template and line randomizer
+For creating SVG geometric lines, drawings, symbols, logos, icons.
 
-How It Works:
+Explore creative possibilities of template combinations.
 
-Choose a geometry template.
+## Overview
+- Quickly generate lines of selected templates
+- A fast way to explore combinations and potential of templates
+- Shuffle active paths instantly to find new ways lines comes together
+- Slider feature to control amount of paths to randomly shuffle between
+- Click/tap feature to show/hide paths
+- Export SVG file download
+- Made with HTML/SVG/CSS/JS as a web pp for desktop and mobile
 
-Adjust amount of paths with a slider.
+## How to use:
 
-Click Keep - saves all paths as a new layer group.
+- Choose any geometry template.
+- Adjust amount of lines with the slider. Use a low number like 5-10.
+- Click Keep to save all lines as a new group.
+- Choose another template or combine many - to continue creating.
+- Repeat to build your unique composition.
+- Click Export to download your SVG art.
 
-Choose another template - to continue creating.
-Click Keep again - adds another layer.
+## NOTICE / CAUTION
+Sometimes a click wont add or remove a line. You can always edit it later using a SVG editor after export
+Slider/Reshuffle/Clear only affect current working paths and not layers
 
-Repeat to build your unique composition.
+## FUTHER DEVELOPMENT
 
-Click Export to download your SVG art.
+### Creating a template with a javascript helper function
