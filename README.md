@@ -3,7 +3,7 @@ For creating SVG geometric lines, drawings, symbols, logos and icons.
 
 Explore creative possibilities of template combinations.
 
-## OVERVIEW
+## Overview
 - Shuffle active paths instantly to find new ways lines comes together
 - Slider feature to control amount of paths to randomly shuffle between
 - Click/tap feature to show/hide paths
@@ -34,7 +34,7 @@ Slider/Reshuffle/Clear only affect current working paths and not layers.
             for (let i = 0; i < CONFIG.ARC_SEGMENTS; i++) {
                 const startAngle = baseRotation + (i * Math.PI) / 3;
                 const endAngle = baseRotation + ((i + 1) * Math.PI) / 3;
-                drawArcSegment(cx, cy, r, startAngle, endAngle);
+                	drawArcSegment(cx, cy, r, startAngle, endAngle);
             }
         }
 ``` 
@@ -48,7 +48,7 @@ Then add your template in function generateGeometry
 ```
 ## List of currently available templates
 - Large Circle
- -Medium Circle
+- Medium Circle
 - Small Circle
 - 7 Circles
 - 7 Circles 173 Radius
