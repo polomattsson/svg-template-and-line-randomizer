@@ -13,9 +13,9 @@ Explore creative possibilities of template combinations.
 
 ## How to use
 - Choose any geometry template.
-- Adjust amount of lines with the slider. Use a low number like 5-10
+- Adjust amount of lines with the slider. Use a low number like 5-10.
 - Click Keep to save all lines as a new group.
-- Choose another template or combine many - to continue creating.
+- Choose another template or combine many – to continue creating.
 - Repeat to build your unique composition.
 - Click Export to download your SVG art.
 
