@@ -3,38 +3,83 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SVG Geometry Workspace</title>
+    <title>SVG template and line randomizer</title>
     <style>
 *{box-sizing:border-box}
 body{margin:0;background-color:#f0f0f0;font-family:system-ui,-apple-system,sans-serif}
+body.dark-mode{background-color:#171a21;color:#e5e7eb;color-scheme:dark}
+@media (max-width: 920px) {
+.app-wrapper{display:flex;flex-direction:column;justify-content:center;align-items:center;height:auto;margin:0}
+.template-dropdown.is-hidden{display:none}
+.template-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;width:min(900px,90vw);margin:0 0 10px}
+.template-preview .button{font-size:10px;background-color:#1e90ff;color:#fff;border-width:medium;border-style:none;border-color:currentcolor;border-image:none;cursor:pointer;text-transform:uppercase;transition:background-color 0.2s,transform .1s;padding:4px 8px}
+.template-preview .button:hover{background-color:#06c}
+}
+@media (min-width: 921px) {
 .app-wrapper{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;margin:0}
-.controls{margin-bottom:0;display:flex;margin-bottom:10px;gap:10px;color:#FFF;background:transparent;padding:15px 10px;border-radius:8px;flex-wrap:wrap}
-.control-group{display:flex;flex-direction:column;gap:5px}
+.template-dropdown.is-hidden{display:none}
+.template-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;width:min(900px,90vw);margin:10px 0}
+}
+.controls{display:flex;margin-bottom:10px;margin-top:10px;gap:10px;color:#fff;background:transparent;padding:0;border-radius:8px;flex-wrap:wrap}
+.control-group{display:flex;flex-direction:column;gap:5px;margin:5px;align-items:center;align-content:center}
 .slider-wrapper{display:flex;align-items:center;gap:10px}
 @media (max-width: 767px) {
-.controls{margin-bottom:0;display:grid;place-content:center;margin-bottom:10px;gap:0;background:transparent;padding:0 10px;padding-bottom:10px;border-radius:8px;flex-wrap:wrap}
-.button-group{display:flex;align-items:center;gap:10px;margin-top:15px;height:20px}
+.controls{place-content:center;margin-bottom:10px;margin-top:10px;gap:0;background:transparent;padding:0 10px 10px;border-radius:8px;flex-wrap:wrap}
+.button-group{display:flex;align-items:center;gap:10px;margin-top:15px;height:auto;flex-wrap:wrap}
 }
 @media (min-width: 768px) {
-.button-group{display:flex;align-items:center;gap:10px;margin-top:30px;height:20px}
+.button-group{display:flex;align-items:center;gap:8px;margin-top:25px;height:20px}
 }
-label{font-size:13px;margin-left:5px;margin-top:10px;color:#7f8c8d;letter-spacing:.5px}
-select,input[type="range"],button{border:1px solid #ccc;background:transparent;outline:none}
-button{font-size:10px;background-color:#1e90ff;color:#fff;border:none;cursor:pointer;text-transform:uppercase;transition:background-color 0.2s,transform .1s;padding:4px 8px}
-button:hover{background-color:#06c}
-button:active{transform:scale(0.98)}
-button:focus{outline:2px solid #3498db;outline-offset:2px}
-button.keep-btn{background-color:#27ae60}
-button.keep-btn:hover{background-color:#219150}
-button.clear-btn{background-color:#a6a6a6}
-button.clear-btn:hover{background-color:gray}
-button.export-btn{background-color:#e67e22}
-button.export-btn:hover{background-color:#d35400}
-svg{background-color:transparent;border-radius:8px;border:0 solid #fff;margin-bottom:25px}
-path{transition:stroke .25s ease,stroke-width .2s ease}
-
-.info-bar{font-size:12px;color:#7f8c8d;padding:8px 12px;background:#f9f9f9;border-radius:4px;border-left:3px solid #3498db;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.controls label{font-size:13px;margin-left:5px;color:#7f8c8d}
+.button-group select,input[type="range"],button{border:1px solid #ccc;background:transparent;outline:none}
+.button-group select,input[type="range"]{color:#34495e}
+.button-group button{font-size:10px;background-color:#a6a6a6;color:#fff;border-width:medium;border-style:none;border-color:currentcolor;border-image:none;cursor:pointer;text-transform:uppercase;transition:background-color 0.2s,transform .1s;padding:4px 8px}
+.button-group button:hover{background-color:gray}
+.button-group button:active{transform:scale(0.98)}
+.button-group button:focus{outline:#3498db solid 2px;outline-offset:2px}
+.button-group button.reshuffleBtn-btn{background-color:#1e90ff}
+.button-group button.reshuffleBtn-btn:hover{background-color:#06c}
+.button-group button.keep-btn{background-color:#27ae60}
+.button-group button.keep-btn:hover{background-color:#219150}
+.button-group button.clear-btn{background-color:#a6a6a6}
+.button-group button.clear-btn:hover{background-color:gray}
+.button-group button.export-btn{background-color:#e67e22}
+.button-group button.export-btn:hover{background-color:#d35400}
+#geometrySvg{margin: 5px 15px 15px 15px;}
+#geometrySvg svg{background-color:transparent;border-radius:8px;border:0 solid #fff;margin-bottom:25px}
+#geometrySvg path{transition:stroke 0.25s,stroke-width .2s}
+#geometrySvg path:hover{stroke:red;cursor:pointer}
+#geometrySvg path:active{stroke:#90ee90;cursor:pointer}
+.template-preview{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border:1px solid #ccc;border-radius:6px;background:#fff;cursor:pointer}
+.template-preview button{font-size:10px;background-color:#a6a6a6;color:#fff;border-width:medium;border-style:none;border-color:currentcolor;border-image:none;cursor:pointer;transition:background-color 0.2s,transform .1s;padding:4px 8px}
+.template-preview label{font-size:13px;margin-left:5px;color:#7f8c8d;}
+.template-preview:hover .template-preview-label{color:#ccc}
+.template-preview:hover{background-color:#06c;border-color:#1e90ff;color:#ccc}
+.template-preview.selected{border-color:#27ae60;box-shadow:#27ae6033 0 0 0 2px}
+.template-preview svg{width:120px;height:120px;margin:0}
+.template-preview-label{font-size:11px;color:#34495e;text-align:center;text-transform:uppercase;}
+.template-grid-toggle{margin-bottom:0}
+.template-grid.is-hidden{display:none}
+.info-bar{font-size:12px;color:#7f8c8d;padding:8px 12px;background:#f9f9f9;border-radius:4px;border-left:0 solid #3498db;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
 .info-text{flex:1}
+.info-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(15,23,42,.82);overflow-y:auto}
+.info-overlay[hidden]{display:none}
+.info-dialog{position:relative;width:min(680px,100%);max-height:100%;overflow-y:auto;padding:clamp(24px,5vw,48px);border-radius:14px;background:#fff;color:#243447;box-shadow:0 24px 80px rgba(0,0,0,.3)}
+.info-dialog h1{margin:0 0 12px;padding-right:76px;font-size:clamp(24px,5vw,36px)}
+.info-dialog h2{margin:28px 0 8px;font-size:18px}
+.info-dialog p,.info-dialog li{font-size:15px;line-height:1.6}
+.info-dialog ul{padding-left:22px}
+.info-close-btn{position:absolute;top:16px;right:16px;padding:8px 12px}
+body.dark-mode label{color:#b0bac7}
+body.dark-mode select,body.dark-mode input[type="range"]{color:#e5e7eb;border-color:#596273}
+body.dark-mode select option{background:#252a34;color:#e5e7eb}
+body.dark-mode .template-preview{border-color:#596273;background:#252a34}
+body.dark-mode .template-preview-label{color:#6d7583}
+body.dark-mode .template-preview:hover{background-color:#06c;border-color:#1e90ff;color:#ccc}
+body.dark-mode .template-preview:hover .template-preview-label{color:#fff}
+body.dark-mode .template-preview.selected{border-color:#27ae60;box-shadow:#27ae6033 0 0 0 2px}
+body.dark-mode .info-bar{background:#252a34;color:#c1c9d4}
+body.dark-mode .info-dialog{background:#252a34;color:#e5e7eb}
     </style>
 </head>
 <body>
@@ -42,16 +87,17 @@ path{transition:stroke .25s ease,stroke-width .2s ease}
     <!-- Control Panel -->
     <div class="controls">
         <!-- Template Selection Menu -->
-        <div class="control-group">
+        <div class="control-group template-dropdown is-hidden">
             <label for="templateSelect">Template</label>
             <select id="templateSelect" aria-label="Select geometry template">
-                <option value="threeDividedCirclesAndSevenCircles">3 Divided Circles + 7 Circles</option>
-				<option value="twoDividedCircles">2 Divided Circles</option>
-				<option value="oneDividedCircle">1 Divided Circles</option>
+                <option value="largeCircle">Large Circle</option>
+                <option value="mediumCircle">Medium Circle</option>
+				<option value="smallCircle">Small Circle</option>
 				<option value="sevenCircles">7 Circles</option>
+				<option value="sevenCircles173">7 Circles 173 Radius</option>
 				<option value="radialSpokes">Radial Spokes</option>
-				<option value="radialSpokesAndSevenCircles">Radial Spokes + 7 Circles</option>
-                <option value="yinYang">Yin Yang Matrix</option>
+				<option value="radialSpokesCompact">Radial Spokes Compact</option>
+                <option value="yinYang">Yin Yang</option>
                 <option value="seedOfLife">Seed of Life (Overlapping Intersect)</option>
                 <option value="concentric">Nested Target (Concentric)</option>
             </select>
@@ -73,33 +119,66 @@ path{transition:stroke .25s ease,stroke-width .2s ease}
 
         <!-- Path Slider & Controls -->
         <div class="control-group">
-			            <label for="pathSlider">Active Paths: <span id="countDisplay" class="count-text">15</span> / <span id="maxDisplay">42</span></label>
-            <div class="slider-wrapper">
-                <input type="range" id="pathSlider" min="1" max="41" value="15" aria-label="Number of active paths">
+			<label for="pathSlider">Active Paths: <span id="countDisplay" class="count-text">8</span> / <span id="maxDisplay">54</span></label>
+				<div class="slider-wrapper">
+					<input type="range" id="pathSlider" min="1" max="53" value="30" aria-label="Number of active paths">
 				</div>
         </div>
-		                <div class="button-group">
-                    <button id="reshuffleBtn" title="Randomize path order">Reshuffle</button>
-					 <button id="keepBtn" class="keep-btn" title="Keep stroked paths as a layer">Keep</button>
-                    <button id="clearBtn" class="clear-btn" title="Clear all strokes">Clear</button>
-                    <button id="exportBtn" class="export-btn" title="Export SVG file">Export SVG</button>
+        <div class="control-group">
+            <label for="mirrorSlider">Mirror axis: <span id="mirrorDisplay">120°</span></label>
+                <div class="slider-wrapper">
+                    <input type="range" id="mirrorSlider" min="0" max="4" step="1" value="0" aria-label="Mirror active paths">
                 </div>
+        </div>
+					<div class="button-group">
+						<button id="reshuffleBtn" class="reshuffleBtn-btn" title="Randomize path order">Reshuffle</button>
+						<button id="keepBtn" class="keep-btn" title="Keep stroked paths as a layer">Keep</button>
+						<button id="clearBtn" class="clear-btn" title="Clear all strokes">Clear</button>
+						<button id="exportBtn" class="export-btn" title="Export SVG file">Export SVG</button>
+                        <button id="templateGridToggle" class="template-grid-toggle" type="button"
+        aria-controls="templateGrid" aria-expanded="false">Hide Templates</button>
+                        <button id="infoBtn" type="button" aria-haspopup="dialog" aria-controls="infoOverlay">Info</button>
+                        <button id="darkModeToggle" type="button" aria-pressed="false">Dark Mode</button>
+					</div>
+
     </div>
+
+    <div id="templateGrid" class="template-grid" aria-label="Template previews"></div>
 
     <!-- Info Bar -->
     <div class="info-bar" id="infoBar" style="display: none;">
         <div class="info-text">
-            📚 Layers: <strong id="layerCount">0</strong> | <span id="layerInfo"></span>
+            Layers: <strong id="layerCount">0</strong> | <span id="layerInfo"></span>
         </div>
     </div>
 
     <!-- SVG Container -->
     <svg id="geometrySvg" viewBox="0 0 600 600" role="img" aria-label="Interactive SVG geometry workspace"></svg>
     </div>
+    
+    <div id="infoOverlay" class="info-overlay" role="dialog" aria-modal="true" aria-labelledby="infoTitle" aria-describedby="infoDescription" hidden>
+        <section class="info-dialog">
+            <button id="closeInfoBtn" class="info-close-btn" type="button" aria-label="Close information">Close</button>
+            <h1 id="infoTitle">About this geometry workspace</h1>
+            <p id="infoDescription">Create layered geometric designs by coloring and combining paths from the available templates.</p>
+            <h2>Using the controls</h2>
+            <ul>
+                <li>Choose a color theme and adjust <strong>Active Paths</strong> to control how many paths are colored.</li>
+                <li>Set the <strong>Mirror axis</strong> to repeat the active paths around the center.</li>
+                <li>Select or deselect designs in the template previews to combine different geometries.</li>
+                <li>Click individual lines in the canvas to toggle their color. Use <strong>Reshuffle</strong> to change which paths are active.</li>
+                <li>Choose <strong>Keep</strong> to save the current colored paths as a layer, or <strong>Clear</strong> to remove the current strokes.</li>
+                <li>Choose <strong>Export SVG</strong> to download your design as an SVG file.</li>
+            </ul>
+        </section>
+    </div>
     <script>
         // ============================================
         // Configuration Constants
         // ============================================
+        const STROKE_WIDTH = 3;
+        const MIRROR_ANGLES = ['none', 180, 90, 120, 60];
+
         const CONFIG = {
             SVG_WIDTH: 600,
             SVG_HEIGHT: 600,
@@ -107,7 +186,7 @@ path{transition:stroke .25s ease,stroke-width .2s ease}
             CENTER_X: 300,
             CENTER_Y: 300,
             ARC_SEGMENTS: 6,
-            STROKE_WIDTH: 3,
+            STROKE_WIDTH,
             MAX_PATHS: 142,
             SVG_NAMESPACE: "http://www.w3.org/2000/svg"
         };
@@ -129,15 +208,31 @@ path{transition:stroke .25s ease,stroke-width .2s ease}
         const state = {
             svg: document.getElementById('geometrySvg'),
             shuffledPaths: [],
-            currentTemplate: 'threeDividedCirclesAndSevenCircles',
+            currentTemplate: ['mediumCircle', 'sevenCircles', 'largeCircle'],
             currentTheme: 'blue',
             layers: [], // Array to track saved layers
-            layerCount: 0
+            layerCount: 0,
+            selectedTemplates: new Set(),
+            templatePathGroups: new Map()
         };
 
         // ============================================
         // Utility Functions
         // ============================================
+
+        /**
+         * Expand the viewBox by half the stroke width on each side.
+         */
+        function addStrokeWidthToViewBox(svg) {
+            const viewBox = svg.viewBox.baseVal;
+            const padding = STROKE_WIDTH / 2;
+
+            svg.setAttribute(
+                'viewBox',
+                `${viewBox.x - padding} ${viewBox.y - padding} ` +
+                `${viewBox.width + STROKE_WIDTH} ${viewBox.height + STROKE_WIDTH}`
+            );
+        }
 
         /**
          * Safely get palette colors, falling back to default if theme doesn't exist
@@ -180,6 +275,16 @@ path{transition:stroke .25s ease,stroke-width .2s ease}
             return state.svg.querySelectorAll('path');
         }
 
+        /**
+         * Toggle a path between its assigned color and no stroke.
+         */
+        function togglePathStroke(path) {
+            const stroke = path.getAttribute('stroke');
+            const color = path.dataset.color || getPalette(state.currentTheme)[0];
+
+            path.setAttribute('stroke', stroke === 'none' ? color : 'none');
+        }
+
         // ============================================
         // SVG Drawing Functions
         // ============================================
@@ -200,6 +305,7 @@ path{transition:stroke .25s ease,stroke-width .2s ease}
             path.setAttribute("fill", "none");
             path.setAttribute("stroke", "none");
             path.setAttribute("stroke-width", CONFIG.STROKE_WIDTH);
+            path.setAttribute("pointer-events", "all");
 
             state.svg.appendChild(path);
         }
@@ -231,6 +337,7 @@ path{transition:stroke .25s ease,stroke-width .2s ease}
             path.setAttribute("fill", "none");
             path.setAttribute("stroke", "none");
             path.setAttribute("stroke-width", CONFIG.STROKE_WIDTH);
+            path.setAttribute("pointer-events", "all");
 
             state.svg.appendChild(path);
         }
@@ -254,6 +361,8 @@ path{transition:stroke .25s ease,stroke-width .2s ease}
          */
         function keepCurrentPaths() {
             const strokedPaths = getStrokedPaths();
+            const mirroredGroup = state.svg.querySelector(':scope > .mirrored-paths');
+            const mirroredPathCount = mirroredGroup?.querySelectorAll('path').length || 0;
             
             if (strokedPaths.length === 0) {
                 alert('No stroked paths to save! Apply colors to paths first.');
@@ -274,6 +383,10 @@ path{transition:stroke .25s ease,stroke-width .2s ease}
                 layerGroup.appendChild(clonedPath);
             });
 
+            if (mirroredGroup) {
+                layerGroup.appendChild(mirroredGroup.cloneNode(true));
+            }
+
             // Add group to SVG
             state.svg.appendChild(layerGroup);
 
@@ -281,7 +394,7 @@ path{transition:stroke .25s ease,stroke-width .2s ease}
             state.layers.push({
                 index: state.layerCount,
                 label: layerLabel,
-                pathCount: strokedPaths.length,
+                pathCount: strokedPaths.length + mirroredPathCount,
                 group: layerGroup
             });
 
@@ -289,7 +402,7 @@ path{transition:stroke .25s ease,stroke-width .2s ease}
 
             // Update info display
             updateInfoBar();
-            console.log(`✓ Layer ${state.layerCount} saved: ${strokedPaths.length} stroked paths (${layerLabel})`);
+            console.log(`✓ Layer ${state.layerCount} saved: ${strokedPaths.length + mirroredPathCount} stroked paths (${layerLabel})`);
 
             // Clear all strokes from direct paths
             clearAllStrokes();
@@ -348,34 +461,37 @@ path{transition:stroke .25s ease,stroke-width .2s ease}
         /**
          * Generates geometric pattern based on template type
          */
-        function generateGeometry(type) {
-            // Remove only direct paths, keep groups
-            getDirectPaths().forEach(path => path.remove());
+        function generateGeometry(type, append = false) {
+            // Remove only direct paths unless adding this template to the current composition
+            if (!append) {
+                getDirectPaths().forEach(path => path.remove());
+                state.selectedTemplates = new Set([type]);
+                state.templatePathGroups.clear();
+            } else {
+                state.selectedTemplates.add(type);
+            }
 
             state.currentTemplate = type;
+            const pathsBeforeGeneration = new Set(getDirectPaths());
             const ro = Math.PI / 6;
             const r = CONFIG.RADIUS;
             const cx = CONFIG.CENTER_X;
             const cy = CONFIG.CENTER_Y;
 
-            if (type === 'threeDividedCirclesAndSevenCircles') {
+            if (type === 'mediumCircle') {
                 const distance = r * 2;
-					drawSubdividedCircle(cx, cy, r, ro);
-					drawSubdividedCircle(cx, cy, r +100, ro +33);
+                const distance2 = r * 2 + 73.23 * 2;
+
+					drawSubdividedCircle(cx, cy, r +100, ro +0);
+
+
+            }
+            else if (type === 'largeCircle') {
 					drawSubdividedCircle(cx, cy, r +200, ro +0);
-                for (let i = 0; i < 6; i++) {
-                    const angle = ro + (i * Math.PI) / 3;
-                    drawSubdividedCircle(cx + distance * Math.cos(angle), cy + distance * Math.sin(angle), r, ro);
-                }
             } 
-			else if (type === 'twoDividedCircles') {
+			else if (type === 'smallCircle') {
 					drawSubdividedCircle(cx, cy, r, ro);
-					drawSubdividedCircle(cx, cy, r +200, ro +0);
-                }
-				
-			 else if (type === 'oneDividedCircle') {
-					drawSubdividedCircle(cx, cy, r +200, ro +0);
-                }
+            }
 				
              else if (type === 'sevenCircles') {
                 drawSubdividedCircle(cx, cy, r, ro);
@@ -387,38 +503,55 @@ path{transition:stroke .25s ease,stroke-width .2s ease}
                     drawSubdividedCircle(cx + distance * Math.cos(angle), cy + distance * Math.sin(angle), r, ro);
                 }
 				
-            } else if (type === 'radialSpokes') {
-                drawRadialSpokes(cx, cy, r, ro);
-                const distance = r * 2;
+            } 
+            else if (type === 'sevenCircles173') {
+                    const distance = r * 2;
+                    const distance2 = r * 2 + 73.23 * 2;
+                    drawSubdividedCircle(cx, cy, r +73.23, ro);
                 for (let i = 0; i < 6; i++) {
-                    const angle = ro + (i * Math.PI) / 3;
-                    const satelliteCx = cx + distance * Math.cos(angle);
-                    const satelliteCy = cy + distance * Math.sin(angle);
-                    drawRadialSpokes(satelliteCx, satelliteCy, r, ro);
-                }
-				            } else if (type === 'radialSpokesAndSevenCircles') {
-                drawSubdividedCircle(cx, cy, r, ro);
-                drawRadialSpokes(cx, cy, r, ro);
-                const distance = r * 2;
-                for (let i = 0; i < 6; i++) {
-                    const angle = ro + (i * Math.PI) / 3;
-                    const satelliteCx = cx + distance * Math.cos(angle);
-                    const satelliteCy = cy + distance * Math.sin(angle);
-                    drawRadialSpokes(satelliteCx, satelliteCy, r, ro);
-                    drawSubdividedCircle(cx + distance * Math.cos(angle), cy + distance * Math.sin(angle), r, ro);
+                    const angle = ro + Math.PI / 6 + (i * Math.PI) / 3;
+                    drawSubdividedCircle(cx + distance2 * Math.cos(angle), cy + distance2 * Math.sin(angle), r +73.23, 0);
                 }
 				
-            } else if (type === 'yinYang') {
+            } 
+			else if (type === 'radialSpokes') {
+                drawRadialSpokes(cx, cy, r, ro);
+                const distance = r * 2;
+                for (let i = 0; i < 6; i++) {
+                    const angle = ro + (i * Math.PI) / 3;
+                    const satelliteCx = cx + distance * Math.cos(angle);
+                    const satelliteCy = cy + distance * Math.sin(angle);
+                    drawRadialSpokes(satelliteCx, satelliteCy, r, ro);
+                }
+			 } 
+				else if (type === 'radialSpokesCompact') {
+ 
+                drawRadialSpokes(cx, cy, r, ro);
+                const distance = r;
+                for (let i = 0; i < 6; i++) {
+                    const angle = ro + (i * Math.PI) / 3;
+                    const satelliteCx = cx + distance * Math.cos(angle);
+                    const satelliteCy = cy + distance * Math.sin(angle);
+                    drawRadialSpokes(satelliteCx, satelliteCy, r, ro);
+                
+                }
+		
+            } 
+			else if (type === 'yinYang') {
                 const outerRadius = r * 3;
                 drawSubdividedCircle(cx, cy, outerRadius, ro +0);
 
                 const mediumRadius = outerRadius / 2;
                 const topCenterY = cy - mediumRadius;
                 const bottomCenterY = cy + mediumRadius;
-                drawSubdividedCircle(cx, topCenterY, mediumRadius, ro +0);
-                drawSubdividedCircle(cx, bottomCenterY, mediumRadius, ro +0);
+                for (let i = 0; i < CONFIG.ARC_SEGMENTS / 2; i++) {
+                    const segmentStart = (i * Math.PI) / 3;
+                    const segmentEnd = segmentStart + Math.PI / 3;
+                    drawArcSegment(cx, topCenterY, mediumRadius, -Math.PI / 2 + segmentStart, -Math.PI / 2 + segmentEnd);
+                    drawArcSegment(cx, bottomCenterY, mediumRadius, Math.PI / 2 + segmentStart, Math.PI / 2 + segmentEnd);
+                }
 
-                const smallRadius = r * 0.5;
+                const smallRadius = r * 0.4;
                 drawSubdividedCircle(cx, topCenterY, smallRadius, ro +0);
                 drawSubdividedCircle(cx, bottomCenterY, smallRadius, ro +0);
                 }
@@ -443,6 +576,10 @@ path{transition:stroke .25s ease,stroke-width .2s ease}
             applyThemeColors();
             initializeShuffleOrder();
             updateStrokes(document.getElementById('pathSlider').value);
+            state.templatePathGroups.set(
+                type,
+                getDirectPaths().filter(path => !pathsBeforeGeneration.has(path))
+            );
         }
 
         // ============================================
@@ -462,6 +599,7 @@ path{transition:stroke .25s ease,stroke-width .2s ease}
                 const randomColor = palette[Math.floor(Math.random() * palette.length)];
                 path.dataset.color = randomColor;
             });
+            
         }
 
         /**
@@ -495,6 +633,66 @@ path{transition:stroke .25s ease,stroke-width .2s ease}
                     path.setAttribute("stroke", "none");
                 }
             });
+
+            updateMirroredPaths();
+        }
+
+        function updateMirroredPaths() {
+            const mainSvg = document.getElementById('geometrySvg');
+            if (state.svg !== mainSvg) return;
+
+            state.svg.querySelector(':scope > .mirrored-paths')?.remove();
+
+            const angle = MIRROR_ANGLES[Number(document.getElementById('mirrorSlider').value)];
+            document.getElementById('mirrorDisplay').textContent = angle === 'none' ? 'none' : `${angle}°`;
+
+            if (angle === 'none') return;
+
+            const strokedPaths = getStrokedPaths();
+            if (strokedPaths.length === 0) return;
+
+            const mirrorGroup = document.createElementNS(CONFIG.SVG_NAMESPACE, 'g');
+            mirrorGroup.setAttribute('class', 'mirrored-paths');
+            mirrorGroup.setAttribute('aria-hidden', 'true');
+
+            if (angle === 120 || angle === 60 || angle === 90) {
+                const rotationStep = angle === 90 ? 90 : angle;
+                const foldCount = 360 / rotationStep;
+                for (let fold = 1; fold < foldCount; fold++) {
+                    const rotation = fold * rotationStep;
+                    const rotationGroup = document.createElementNS(CONFIG.SVG_NAMESPACE, 'g');
+                    rotationGroup.setAttribute('transform',
+                        `rotate(${rotation} ${CONFIG.CENTER_X} ${CONFIG.CENTER_Y})`
+                    );
+
+                    strokedPaths.forEach(path => {
+                        const rotatedPath = path.cloneNode(true);
+                        rotatedPath.setAttribute('pointer-events', 'none');
+                        rotationGroup.appendChild(rotatedPath);
+                    });
+
+                    mirrorGroup.appendChild(rotationGroup);
+                }
+
+                state.svg.appendChild(mirrorGroup);
+                return;
+            }
+
+            const radians = angle * Math.PI / 180;
+            const a = Math.cos(2 * radians);
+            const b = Math.sin(2 * radians);
+            const rotation = angle === 180 ? -180 : 0;
+            mirrorGroup.setAttribute('transform',
+                `translate(${CONFIG.CENTER_X} ${CONFIG.CENTER_Y}) rotate(${rotation}) matrix(${a} ${b} ${b} ${-a} 0 0) translate(${-CONFIG.CENTER_X} ${-CONFIG.CENTER_Y})`
+            );
+
+            strokedPaths.forEach(path => {
+                const mirroredPath = path.cloneNode(true);
+                mirroredPath.setAttribute('pointer-events', 'none');
+                mirrorGroup.appendChild(mirroredPath);
+            });
+
+            state.svg.appendChild(mirrorGroup);
         }
 
         /**
@@ -505,6 +703,7 @@ path{transition:stroke .25s ease,stroke-width .2s ease}
             directPaths.forEach(path => {
                 path.setAttribute("stroke", "none");
             });
+            updateMirroredPaths();
         }
 
         // ============================================
@@ -521,8 +720,130 @@ path{transition:stroke .25s ease,stroke-width .2s ease}
         }
 
         function reshuffleOrder() {
+            const activeCount = Number(document.getElementById('pathSlider').value);
             shuffleArray(state.shuffledPaths);
-            updateStrokes(document.getElementById('pathSlider').value);
+            updateStrokes(activeCount);
+        }
+
+        function toggleTemplateGrid() {
+            const templateGrid = document.getElementById('templateGrid');
+            const toggle = document.getElementById('templateGridToggle');
+            const isHidden = templateGrid.hidden;
+
+            templateGrid.hidden = !isHidden;
+            templateGrid.classList.toggle('is-hidden', !isHidden);
+            toggle.textContent = isHidden ? 'Hide Templates' : 'Show Templates';
+            toggle.setAttribute('aria-expanded', String(isHidden));
+            templateGrid.setAttribute('aria-hidden', String(!isHidden));
+        }
+
+        function toggleDarkMode() {
+            const isDarkMode = document.body.classList.toggle('dark-mode');
+            const toggle = document.getElementById('darkModeToggle');
+            toggle.textContent = isDarkMode ? 'Light Mode' : 'Dark Mode';
+            toggle.setAttribute('aria-pressed', String(isDarkMode));
+        }
+
+        let infoPreviousOverflow = '';
+
+        function openInfoOverlay() {
+            const infoOverlay = document.getElementById('infoOverlay');
+            infoPreviousOverflow = document.body.style.overflow;
+            infoOverlay.hidden = false;
+            document.body.style.overflow = 'hidden';
+            document.getElementById('closeInfoBtn').focus();
+        }
+
+        function closeInfoOverlay() {
+            document.getElementById('infoOverlay').hidden = true;
+            document.body.style.overflow = infoPreviousOverflow;
+            document.getElementById('infoBtn').focus();
+        }
+
+        function handleInfoOverlayKeydown(event) {
+            if (event.key === 'Escape') {
+                closeInfoOverlay();
+            } else if (event.key === 'Tab') {
+                event.preventDefault();
+                document.getElementById('closeInfoBtn').focus();
+            }
+        }
+
+        /**
+         * Display a preview card for every template supported by generateGeometry.
+         */
+        function displayAllTemplates() {
+            const templateGrid = document.getElementById('templateGrid');
+            const mainSvg = state.svg;
+            const mainShuffledPaths = state.shuffledPaths;
+            const mainTemplate = state.currentTemplate;
+            const mainTheme = state.currentTheme;
+            const mainSelectedTemplates = new Set(state.selectedTemplates);
+            const mainTemplatePathGroups = new Map(state.templatePathGroups);
+            const pathSlider = document.getElementById('pathSlider');
+            const mainSliderValue = pathSlider.value;
+            const templateOptions = Array.from(
+                document.getElementById('templateSelect').options
+            );
+
+            templateGrid.replaceChildren();
+
+            templateOptions.forEach(option => {
+                const previewSvg = document.createElementNS(CONFIG.SVG_NAMESPACE, 'svg');
+                previewSvg.setAttribute('viewBox', '0 0 600 600');
+                previewSvg.setAttribute('aria-hidden', 'false');
+
+                state.svg = previewSvg;
+                generateGeometry(option.value);
+
+                previewSvg.querySelectorAll('path').forEach(path => {
+                    path.setAttribute('stroke', path.dataset.color);
+                });
+
+                const preview = document.createElement('button');
+                preview.type = 'button';
+                preview.className = 'template-preview';
+                preview.title = `Select ${option.textContent}`;
+                if (mainSelectedTemplates.has(option.value)) {
+                    preview.classList.add('selected');
+                }
+                preview.append(previewSvg);
+
+                const label = document.createElement('span');
+                label.className = 'template-preview-label';
+                label.textContent = option.textContent;
+                preview.append(label);
+
+                preview.addEventListener('click', () => {
+                    if (state.selectedTemplates.has(option.value)) {
+                        const paths = state.templatePathGroups.get(option.value) || [];
+                        paths.forEach(path => path.remove());
+                        state.templatePathGroups.delete(option.value);
+                        state.selectedTemplates.delete(option.value);
+                        preview.classList.remove('selected');
+                        state.shuffledPaths = getDirectPaths();
+                        updateMaxDisplay();
+                        updateStrokes(pathSlider.value);
+                        return;
+                    }
+
+                    state.selectedTemplates.add(option.value);
+                    preview.classList.add('selected');
+                    generateGeometry(option.value, true);
+                });
+
+                templateGrid.append(preview);
+            });
+
+            state.svg = mainSvg;
+            state.shuffledPaths = mainShuffledPaths;
+            state.currentTemplate = mainTemplate;
+            state.currentTheme = mainTheme;
+            state.selectedTemplates = mainSelectedTemplates;
+            state.templatePathGroups = mainTemplatePathGroups;
+            updateMaxDisplay();
+            pathSlider.value = String(Math.min(Number(mainSliderValue), Number(pathSlider.max)));
+            updateStrokes(pathSlider.value);
         }
 
         // ============================================
@@ -541,6 +862,8 @@ path{transition:stroke .25s ease,stroke-width .2s ease}
             updateStrokes(e.target.value);
         });
 
+        document.getElementById('mirrorSlider').addEventListener('input', updateMirroredPaths);
+
         document.getElementById('reshuffleBtn').addEventListener('click', reshuffleOrder);
         document.getElementById('clearBtn').addEventListener('click', clearAllStrokes);
         
@@ -549,13 +872,34 @@ path{transition:stroke .25s ease,stroke-width .2s ease}
         });
 
         document.getElementById('exportBtn').addEventListener('click', exportSVG);
+        document.getElementById('templateGridToggle').addEventListener('click', toggleTemplateGrid);
+        document.getElementById('darkModeToggle').addEventListener('click', toggleDarkMode);
+        document.getElementById('infoBtn').addEventListener('click', openInfoOverlay);
+        document.getElementById('closeInfoBtn').addEventListener('click', closeInfoOverlay);
+        document.getElementById('infoOverlay').addEventListener('keydown', handleInfoOverlayKeydown);
+
+        state.svg.addEventListener('click', (event) => {
+            const path = event.target.closest('path');
+
+            if (path && state.svg.contains(path)) {
+                togglePathStroke(path);
+            }
+        });
 
         // ============================================
         // Initialization
         // ============================================
 
         document.addEventListener('DOMContentLoaded', () => {
-            generateGeometry('threeDividedCirclesAndSevenCircles');
+			addStrokeWidthToViewBox(state.svg);
+            const pathSlider = document.getElementById('pathSlider');
+            const initialSliderValue = pathSlider.value;
+            const initialTemplates = [...state.currentTemplate];
+            initialTemplates.forEach((template, index) => {
+                generateGeometry(template, index > 0);
+            });
+            pathSlider.value = String(Math.min(Number(initialSliderValue), Number(pathSlider.max)));
+            displayAllTemplates();
         });
     </script>
 </body>
