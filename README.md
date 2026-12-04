@@ -24,11 +24,15 @@ Sometimes a click wont add or remove a line. You can always edit it later using 
 
 Slider/Reshuffle/Clear only affect current working paths and not layers.
 
-## Completed drawings made with the app
+## Example output
+### Completed drawings made with the app
 <picture>
  <img alt="completed drawings" src="https://github.com/polomattsson/svg-template-and-line-randomizer/blob/f937ff6df86a99c396e8218dd1e3716ada7dea9e/completed-drawings.png">
 </picture>
-
+### Colored shapes (feature coming soon)
+<picture>
+ <img alt="completed drawings" src="https://github.com/polomattsson/svg-template-and-line-randomizer/blob/9d4d196f48f7557c78f34cdb4b54edd6623337e0/colored-shapes.png">
+</picture>
 ## List of currently available templates
 - Large Circle
 - Medium Circle
@@ -63,3 +67,7 @@ Then add your template in function generateGeometry
 			drawSubdividedCircle(cx, cy, r +100, ro +0);
             }
 ```
+### Other things
+- Colored shapes
+- Color themes and groups
+- Improved user interface for desktop and mobile
