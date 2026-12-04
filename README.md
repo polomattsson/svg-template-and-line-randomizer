@@ -24,6 +24,23 @@ Sometimes a click wont add or remove a line. You can always edit it later using 
 
 Slider/Reshuffle/Clear only affect current working paths and not layers.
 
+## Completed drawings made with the app
+<picture>
+ <img alt="completed drawings" src="https://github.com/polomattsson/svg-template-and-line-randomizer/blob/f937ff6df86a99c396e8218dd1e3716ada7dea9e/completed-drawings.png">
+</picture>
+
+## List of currently available templates
+- Large Circle
+- Medium Circle
+- Small Circle
+- 7 Circles
+- 7 Circles 173 Radius
+- Radial Spokes
+- Radial Spokes Compact
+- Yin Yang
+- Seed of Life (Overlapping Intersect)
+- Nested Target (Concentric)
+
 ## Further development
 ### Creating a template with a javascript helper function
 ``` 
@@ -43,17 +60,6 @@ Then add your template in function generateGeometry
             if (type === 'mediumCircle') {
                 const distance = r * 2;
                 const distance2 = r * 2 + 73.23 * 2;
-					drawSubdividedCircle(cx, cy, r +100, ro +0);
+			drawSubdividedCircle(cx, cy, r +100, ro +0);
             }
 ```
-## List of currently available templates
-- Large Circle
-- Medium Circle
-- Small Circle
-- 7 Circles
-- 7 Circles 173 Radius
-- Radial Spokes
-- Radial Spokes Compact
-- Yin Yang
-- Seed of Life (Overlapping Intersect)
-- Nested Target (Concentric)
