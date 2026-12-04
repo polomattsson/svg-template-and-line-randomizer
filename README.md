@@ -62,13 +62,26 @@ Slider/Reshuffle/Clear only affect current working paths and not layers.
             }
         }
 ``` 
-Then add your template in function generateGeometry
+Then add your template in function generateGeometry.
 ``` 
             if (type === 'mediumCircle') {
                 const distance = r * 2;
                 const distance2 = r * 2 + 73.23 * 2;
 			drawSubdividedCircle(cx, cy, r +100, ro +0);
             }
+```
+And finally in HTML.
+```
+    <div class="app-wrapper">
+    <!-- Control Panel -->
+    <div class="controls">
+        <!-- Template Selection Menu -->
+        <div class="control-group template-dropdown is-hidden">
+            <label for="templateSelect">Template</label>
+            <select id="templateSelect" aria-label="Select geometry template">
+                <option value="mediumCircle">Medium Circle</option>
+            </select>
+        </div>
 ```
 ### Other
 - Creating shapes from paths
