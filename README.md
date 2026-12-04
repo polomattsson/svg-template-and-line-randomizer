@@ -1,30 +1,59 @@
-# SVG template and line randomizer
-For creating SVG geometric lines, drawings, symbols, logos, icons.
+# SVG Template and Line Randomizer
+For creating SVG geometric lines, drawings, symbols, logos and icons.
 
 Explore creative possibilities of template combinations.
 
-## Overview
-- Quickly generate lines of selected templates
-- A fast way to explore combinations and potential of templates
+## OVERVIEW
 - Shuffle active paths instantly to find new ways lines comes together
 - Slider feature to control amount of paths to randomly shuffle between
 - Click/tap feature to show/hide paths
-- Export SVG file download
-- Made with HTML/SVG/CSS/JS as a web pp for desktop and mobile
+- Mirror axis slider for symmetry in 180, 120, 90 and 60 degrees.
+- Export SVG file downloads
+- Made with HTML/CSS/JS/SVG as a web app for desktop and mobile
 
-## How to use:
-
+## How to use
 - Choose any geometry template.
-- Adjust amount of lines with the slider. Use a low number like 5-10.
+- Adjust amount of lines with the slider. Use a low number like 5-10
 - Click Keep to save all lines as a new group.
 - Choose another template or combine many - to continue creating.
 - Repeat to build your unique composition.
 - Click Export to download your SVG art.
 
 ## NOTICE / CAUTION
-Sometimes a click wont add or remove a line. You can always edit it later using a SVG editor after export
-Slider/Reshuffle/Clear only affect current working paths and not layers
+Sometimes a click wont add or remove a line. You can always edit it later using a SVG editor after export.
 
-## FUTHER DEVELOPMENT
+Slider/Reshuffle/Clear only affect current working paths and not layers.
 
+## Further development
 ### Creating a template with a javascript helper function
+``` 
+        /**
+         * Break a complete circle down into 6 distinct arc segments
+         */
+        function drawSubdividedCircle(cx, cy, r, baseRotation) {
+            for (let i = 0; i < CONFIG.ARC_SEGMENTS; i++) {
+                const startAngle = baseRotation + (i * Math.PI) / 3;
+                const endAngle = baseRotation + ((i + 1) * Math.PI) / 3;
+                drawArcSegment(cx, cy, r, startAngle, endAngle);
+            }
+        }
+``` 
+Then add your template in function generateGeometry
+``` 
+            if (type === 'mediumCircle') {
+                const distance = r * 2;
+                const distance2 = r * 2 + 73.23 * 2;
+					drawSubdividedCircle(cx, cy, r +100, ro +0);
+            }
+```
+## List of currently available templates
+- Large Circle
+ -Medium Circle
+- Small Circle
+- 7 Circles
+- 7 Circles 173 Radius
+- Radial Spokes
+- Radial Spokes Compact
+- Yin Yang
+- Seed of Life (Overlapping Intersect)
+- Nested Target (Concentric)
