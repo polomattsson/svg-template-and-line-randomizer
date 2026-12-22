@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SVG template and line randomizer</title>
+    <title>SVG Template and Line Randomizer</title>
     <style>
 *{box-sizing:border-box}
 body{margin:0;background-color:#f0f0f0;font-family:system-ui,-apple-system,sans-serif}
@@ -62,14 +62,15 @@ body.dark-mode{background-color:#171a21;color:#e5e7eb;color-scheme:dark}
 .template-grid.is-hidden{display:none}
 .info-bar{font-size:12px;color:#7f8c8d;padding:8px 12px;background:#f9f9f9;border-radius:4px;border-left:0 solid #3498db;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
 .info-text{flex:1}
-.info-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(15,23,42,.82);overflow-y:auto}
+.info-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:none;overflow-y:auto}
 .info-overlay[hidden]{display:none}
-.info-dialog{position:relative;width:min(680px,100%);max-height:100%;overflow-y:auto;padding:clamp(24px,5vw,48px);border-radius:14px;background:#fff;color:#243447;box-shadow:0 24px 80px rgba(0,0,0,.3)}
+.info-dialog{position:relative;width:min(1024px,100%);max-height:100%;overflow-y:auto;padding:clamp(24px,5vw,48px);border-radius:14px;background:#fff;color:#243447;box-shadow:0 24px 80px rgba(0,0,0,.3)}
 .info-dialog h1{margin:0 0 12px;padding-right:76px;font-size:clamp(24px,5vw,36px)}
 .info-dialog h2{margin:28px 0 8px;font-size:18px}
-.info-dialog p,.info-dialog li{font-size:15px;line-height:1.6}
+.info-dialog p,.info-dialog li{font-size:15px;line-height:1.6;margin-top:0px;width:640px;}
 .info-dialog ul{padding-left:22px}
-.info-close-btn{position:absolute;top:16px;right:16px;padding:8px 12px}
+.info-close-btn{font-size:10px;text-transform: uppercase;position:absolute;top:16px;right:16px;padding: 4px 8px;background-color:#1e90ff;color: #fff}
+.info-close-btn:hover{background-color:#06c;cursor:pointer;}
 body.dark-mode label{color:#b0bac7}
 body.dark-mode select,body.dark-mode input[type="range"]{color:#e5e7eb;border-color:#596273}
 body.dark-mode select option{background:#252a34;color:#e5e7eb}
@@ -159,17 +160,86 @@ body.dark-mode .info-dialog{background:#252a34;color:#e5e7eb}
     <div id="infoOverlay" class="info-overlay" role="dialog" aria-modal="true" aria-labelledby="infoTitle" aria-describedby="infoDescription" hidden>
         <section class="info-dialog">
             <button id="closeInfoBtn" class="info-close-btn" type="button" aria-label="Close information">Close</button>
-            <h1 id="infoTitle">About this geometry workspace</h1>
-            <p id="infoDescription">Create layered geometric designs by coloring and combining paths from the available templates.</p>
-            <h2>Using the controls</h2>
-            <ul>
-                <li>Choose a color theme and adjust <strong>Active Paths</strong> to control how many paths are colored.</li>
-                <li>Set the <strong>Mirror axis</strong> to repeat the active paths around the center.</li>
-                <li>Select or deselect designs in the template previews to combine different geometries.</li>
-                <li>Click individual lines in the canvas to toggle their color. Use <strong>Reshuffle</strong> to change which paths are active.</li>
-                <li>Choose <strong>Keep</strong> to save the current colored paths as a layer, or <strong>Clear</strong> to remove the current strokes.</li>
-                <li>Choose <strong>Export SVG</strong> to download your design as an SVG file.</li>
-            </ul>
+
+<article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 tabindex="-1" class="heading-element" dir="auto">SVG Template and Line Randomizer</h1></div>
+<p dir="auto">For creating SVG geometric lines, drawings, symbols, logos and icons. Explore creative possibilities of template combinations.</p>
+<p dir="auto">I made this app with the basic idea of wanting to know how many designs could be discovered from drawing simple lines across a circle. Its a little rough around the edges but gets the job done. This app can go in many directions. Right now its very instant and to the point with just creating lines. But it could be turned into a really nice design app with user collections, scoreboards and a creative community rallying around new art.</p>
+<div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">Overview</h2></div>
+<ul dir="auto">
+<li>Shuffle active paths instantly to find new ways lines comes together</li>
+<li>Slider feature to control amount of paths to randomly shuffle between</li>
+<li>Click/tap feature to show/hide paths</li>
+<li>Mirror axis slider for symmetry in 180, 120, 90 and 60 degrees.</li>
+<li>Export SVG file downloads</li>
+<li>Made with HTML/CSS/JS/SVG as a web app for desktop and mobile</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">How to use</h2></div>
+<ul dir="auto">
+<li>Choose any geometry template.</li>
+<li>Adjust amount of lines with the slider. Use a low number like 5-10.</li>
+<li>Click Keep to save all lines as a new group.</li>
+<li>Choose another template or combine many – to continue creating.</li>
+<li>Repeat to build your unique composition.</li>
+<li>Click Export to download your SVG art.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">NOTICE / CAUTION</h2></div>
+<p dir="auto">Sometimes a click wont add or remove a line. You can always edit it later using a SVG editor after export.</p>
+<p dir="auto">Slider/Reshuffle/Clear only affect current working paths and not layers.</p>
+<div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">List of currently available templates</h2></div>
+<ul dir="auto">
+<li>Large Circle</li>
+<li>Medium Circle</li>
+<li>Small Circle</li>
+<li>7 Circles</li>
+<li>7 Circles 173 Radius</li>
+<li>Radial Spokes</li>
+<li>Radial Spokes Compact</li>
+<li>Yin Yang</li>
+<li>Seed of Life (Overlapping Intersect)</li>
+<li>Nested Target (Concentric)</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">Further development</h2></div>
+<div class="markdown-heading" dir="auto"><h3 tabindex="-1" class="heading-element" dir="auto">Creating a template with a javascript helper function</h3></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto"><pre class="notranslate"><code>        /**
+         * Break a complete circle down into 6 distinct arc segments
+         */
+        function drawSubdividedCircle(cx, cy, r, baseRotation) {
+            for (let i = 0; i &lt; CONFIG.ARC_SEGMENTS; i++) {
+                const startAngle = baseRotation + (i * Math.PI) / 3;
+                const endAngle = baseRotation + ((i + 1) * Math.PI) / 3;
+                	drawArcSegment(cx, cy, r, startAngle, endAngle);
+            }
+        }
+</code></pre></div>
+<p dir="auto">Then add your template in function generateGeometry.</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto"><pre class="notranslate"><code>            if (type === 'mediumCircle') {
+                const distance = r * 2;
+                const distance2 = r * 2 + 73.23 * 2;
+			drawSubdividedCircle(cx, cy, r +100, ro +0);
+            }
+</code></pre></div>
+<p dir="auto">And finally in HTML.</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto"><pre class="notranslate"><code>    &lt;div class="app-wrapper"&gt;
+    &lt;!-- Control Panel --&gt;
+    &lt;div class="controls"&gt;
+        &lt;!-- Template Selection Menu --&gt;
+        &lt;div class="control-group template-dropdown is-hidden"&gt;
+            &lt;label for="templateSelect"&gt;Template&lt;/label&gt;
+            &lt;select id="templateSelect" aria-label="Select geometry template"&gt;
+                &lt;option value="mediumCircle"&gt;Medium Circle&lt;/option&gt;
+            &lt;/select&gt;
+        &lt;/div&gt;
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 tabindex="-1" class="heading-element" dir="auto">Other</h3></div>
+<ul dir="auto">
+<li>Creating shapes from paths</li>
+<li>Coloring shapes</li>
+<li>Ready to use color themes and groups</li>
+<li>Improved user interface for desktop and mobile</li>
+<li>Template extension for easy adding of more and custom templates</li>
+</ul>
+</article>
+
         </section>
     </div>
     <script>
@@ -481,10 +551,7 @@ body.dark-mode .info-dialog{background:#252a34;color:#e5e7eb}
             if (type === 'mediumCircle') {
                 const distance = r * 2;
                 const distance2 = r * 2 + 73.23 * 2;
-
 					drawSubdividedCircle(cx, cy, r +100, ro +0);
-
-
             }
             else if (type === 'largeCircle') {
 					drawSubdividedCircle(cx, cy, r +200, ro +0);
@@ -492,7 +559,6 @@ body.dark-mode .info-dialog{background:#252a34;color:#e5e7eb}
 			else if (type === 'smallCircle') {
 					drawSubdividedCircle(cx, cy, r, ro);
             }
-				
              else if (type === 'sevenCircles') {
                 drawSubdividedCircle(cx, cy, r, ro);
 					const distance = r * 2;
@@ -502,7 +568,6 @@ body.dark-mode .info-dialog{background:#252a34;color:#e5e7eb}
                     const satelliteCy = cy + distance * Math.sin(angle);
                     drawSubdividedCircle(cx + distance * Math.cos(angle), cy + distance * Math.sin(angle), r, ro);
                 }
-				
             } 
             else if (type === 'sevenCircles173') {
                     const distance = r * 2;
@@ -512,7 +577,6 @@ body.dark-mode .info-dialog{background:#252a34;color:#e5e7eb}
                     const angle = ro + Math.PI / 6 + (i * Math.PI) / 3;
                     drawSubdividedCircle(cx + distance2 * Math.cos(angle), cy + distance2 * Math.sin(angle), r +73.23, 0);
                 }
-				
             } 
 			else if (type === 'radialSpokes') {
                 drawRadialSpokes(cx, cy, r, ro);
@@ -525,7 +589,6 @@ body.dark-mode .info-dialog{background:#252a34;color:#e5e7eb}
                 }
 			 } 
 				else if (type === 'radialSpokesCompact') {
- 
                 drawRadialSpokes(cx, cy, r, ro);
                 const distance = r;
                 for (let i = 0; i < 6; i++) {
@@ -533,14 +596,11 @@ body.dark-mode .info-dialog{background:#252a34;color:#e5e7eb}
                     const satelliteCx = cx + distance * Math.cos(angle);
                     const satelliteCy = cy + distance * Math.sin(angle);
                     drawRadialSpokes(satelliteCx, satelliteCy, r, ro);
-                
                 }
-		
             } 
 			else if (type === 'yinYang') {
                 const outerRadius = r * 3;
                 drawSubdividedCircle(cx, cy, outerRadius, ro +0);
-
                 const mediumRadius = outerRadius / 2;
                 const topCenterY = cy - mediumRadius;
                 const bottomCenterY = cy + mediumRadius;
@@ -550,26 +610,21 @@ body.dark-mode .info-dialog{background:#252a34;color:#e5e7eb}
                     drawArcSegment(cx, topCenterY, mediumRadius, -Math.PI / 2 + segmentStart, -Math.PI / 2 + segmentEnd);
                     drawArcSegment(cx, bottomCenterY, mediumRadius, Math.PI / 2 + segmentStart, Math.PI / 2 + segmentEnd);
                 }
-
                 const smallRadius = r * 0.4;
                 drawSubdividedCircle(cx, topCenterY, smallRadius, ro +0);
                 drawSubdividedCircle(cx, bottomCenterY, smallRadius, ro +0);
                 }
-
              else if (type === 'seedOfLife') {
                 const distance = r;
                 drawSubdividedCircle(cx, cy, r, 0);
                 for (let i = 0; i < 6; i++) {
                     const angle = (i * Math.PI) / 3;
                     drawSubdividedCircle(cx + distance * Math.cos(angle), cy + distance * Math.sin(angle), r, 0);
-
                 }
-
             } else if (type === 'concentric') {
                 for (let i = 1; i <= 7; i++) {
                     drawSubdividedCircle(cx, cy, r * (i * 0.4), ro * i);
                 }
-				
             }
 
             // Initialize color and shuffle data
