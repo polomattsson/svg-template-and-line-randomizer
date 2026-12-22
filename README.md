@@ -1,7 +1,7 @@
 # SVG Template and Line Randomizer
-For creating SVG geometric lines, drawings, symbols, logos and icons.
+For creating SVG geometric lines, drawings, symbols, logos and icons. Explore creative possibilities of template combinations.
 
-Explore creative possibilities of template combinations.
+I made this app with the basic idea of wanting to know how many designs could be discovered from drawing simple lines across a circle. Its a little rough around the edges but gets the job done. This app can go in many directions. Right now its very instant and to the point with just creating lines. But it could be turned into a really nice design app with user collections, scoreboards and a creative community rallying around new art.
 
 ## Overview
 - Shuffle active paths instantly to find new ways lines comes together
@@ -19,10 +19,10 @@ Explore creative possibilities of template combinations.
 - Repeat to build your unique composition.
 - Click Export to download your SVG art.
 
-## NOTICE / CAUTION
-Sometimes a click wont add or remove a line. You can always edit it later using a SVG editor after export.
-
-Slider/Reshuffle/Clear only affect current working paths and not layers.
+## Notice / Caution
+- Sometimes a click wont add or remove a line. You can always edit it later using a SVG editor after export.
+- Slider/Reshuffle/Clear only affect current working paths and not layers.
+- Changing color theme undos all changes made with a tap/click.
 
 ## Example output
 ### Completed drawings made with the app
@@ -88,3 +88,4 @@ And finally in HTML.
 - Coloring shapes
 - Ready to use color themes and groups
 - Improved user interface for desktop and mobile
+- Template extension for easy adding of more and custom templates.
